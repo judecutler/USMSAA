@@ -1,0 +1,52 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "@/lib/nav";
+import { useAct, useApp, useLoad } from "@/lib/store";
+import { day, today } from "@/components/ui";
+import { bookmarklet, checkForm } from "@/lib/formcheck";
+import type { Overseas as O, Problem } from "@/lib/types";
+
+const over: Record<O, string> = { yes: "Open overseas", some: "Some overseas families", unclear: "Rules don’t say", no: "Shuts out overseas" };
+export const Overseas = ({ v }: { v: O }) => <span className="tag" style={v === "yes" ? { background: "#19694a", color: "#fff", borderColor: "#19694a" } : v === "some" ? { background: "var(--sun)", color: "#1d132b", borderColor: "var(--sun)" } : v === "no" ? { background: "#b02a1c", color: "#fff", borderColor: "#b02a1c" } : undefined}>{over[v]}</span>;
+const problems: Record<Problem, string> = { no_apo: "No AA, AE or AP in the state list", states_only: "Rules say 50 states only", zip: "Rejects APO ZIP codes", phone: "Rejects overseas phone numbers", other: "Something else" };
+const states = { new: "Being checked", confirmed: "Confirmed", contacted: "We wrote to them", fixed: "Fixed", dismissed: "Closed" };
+
+export function Scholarships() {
+  const { api } = useApp(), [all] = useLoad((a) => a.scholarships(), []), [reports] = useLoad((a) => a.reports(), []), [f, setF] = useState({ q: "", over: "", past: false }), now = today();
+  const list = all.filter((s) => (!f.over || s.overseas === f.over || (f.over === "yes" && s.overseas === "some")) && (f.past || !s.deadline || s.deadline >= now) && [s.name, s.who, s.overseas_note].join(" ").toLowerCase().includes(f.q.toLowerCase())).sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"));
+  return <div className="wrap page"><style>{`.sch{display:grid;grid-template-columns:150px minmax(0,1fr) 210px;gap:8px 28px;align-items:start}.sch h3{margin:0 0 4px}.sch p{margin:0 0 4px}.sch .due{font:700 21px/1.2 var(--slab)}.sch>div:last-child{text-align:right}@media(max-width:800px){.sch{grid-template-columns:minmax(0,1fr)}.sch>div:last-child{text-align:left}}`}</style>
+    <h1>Scholarships and opportunities</h1><p className="lead">Checked for one thing the big lists ignore: whether you can apply from overseas.</p>
+    <div className="row" style={{ margin: "24px 0", alignItems: "end" }}><div style={{ flex: "1 1 260px" }}><label htmlFor="sc-q">Search</label><input id="sc-q" type="search" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} placeholder="nursing, essay, Navy" /></div>
+      <div style={{ flex: "0 1 240px" }}><label htmlFor="sc-o">From overseas</label><select id="sc-o" value={f.over} onChange={(e) => setF({ ...f, over: e.target.value })}><option value="">All</option><option value="yes">Open to overseas students</option><option value="unclear">Rules don’t say</option></select></div>
+      <label className="pick"><input type="checkbox" checked={f.past} onChange={(e) => setF({ ...f, past: e.target.checked })} />Show closed for this year</label></div>
+    <div className="table">{list.map((s) => { const left = s.deadline ? Math.round((+new Date(s.deadline) - +new Date(now)) / 864e5) : null; return <article key={s.id} className="sch">
+      <div>{s.deadline ? <><div className="due">{day(s.deadline).replace(/, \d+$/, "")}</div><div className="small">{left! < 0 ? "Closed. Look again next year" : left === 0 ? "Today" : `${left} day${left === 1 ? "" : "s"} left`}</div></> : <div className="due">{s.kind === "search" ? "Any time" : "Rolling"}</div>}{s.deadline_note && <div className="small">{s.deadline_note}</div>}</div>
+      <div><h3><a href={s.url}>{s.name}</a></h3><p>{s.who}</p>{s.overseas_note && <p className="small">{s.overseas_note}</p>}{s.bot_note && <p className="small">Automatic check: {s.bot_note}</p>}</div>
+      <div><strong>{s.amount}</strong><div style={{ margin: "6px 0" }}><Overseas v={s.overseas} /></div>{s.checked_at && <div className="small">Checked {day(s.checked_at)}</div>}</div></article>; })}{!list.length && <p style={{ padding: "20px 0" }}>Nothing matches. Clear a filter to see more.</p>}</div>
+    <section className="split" style={{ marginTop: 64 }}><div><h2>Forms that shut people out</h2><p>If a “national” scholarship has no AE or AP in its address form, report it. We confirm it, write to the sponsor, and keep score here.</p><Link className="btn main" href="/scholarships/report">Report a form</Link></div>
+      <div><ul className="table">{reports.map((r) => <li key={r.id}><div className="row" style={{ justifyContent: "space-between" }}><strong>{r.name}</strong><span className={"tag" + (r.state === "fixed" ? " on" : "")}>{states[r.state]}</span></div><div>{problems[r.problem]}</div>{r.detail && <div className="small">{r.detail}</div>}</li>)}</ul>{!reports.length && <p>No confirmed reports yet.</p>}{api.demo && <p className="sample">These three reports are invented examples.</p>}</div></section></div>;
+}
+
+export function ReportForm() {
+  const { api, me } = useApp(), { act, busy, note, done } = useAct(), [f, setF] = useState({ name: "", url: "", problem: "no_apo" as Problem, detail: "" }), [paste, setPaste] = useState(""), mark = useRef<HTMLAnchorElement>(null);
+  const r = paste.trim() ? checkForm(paste) : null;
+  useEffect(() => {
+    mark.current?.setAttribute("href", bookmarklet(location.origin)); // React refuses javascript: links, so it is set by hand.
+    const q = new URLSearchParams(location.search), miss = q.get("missing");
+    if (q.get("url")) setF((x) => ({ ...x, url: q.get("url")!, name: q.get("name") ?? "", detail: miss && /^[AEP,]+$/.test(miss) ? `The state list is missing ${miss.replace(/,/g, ", ")}.` : "" }));
+  }, []);
+  const verdict = r && { ok: "This list takes military addresses. Nothing to report.", blocked: `No ${r.missing.join(", ")} in the list. A military address can’t be entered.`, wording: "The address form may be fine, but this wording could rule you out:", nothing: "No state list or location rule found. Copy the whole drop-down, or the eligibility paragraph." }[r.verdict];
+  return <div className="wrap page"><h1>Report a form that won’t take your address</h1><div className="split"><div>
+    <form onSubmit={(e) => { e.preventDefault(); act(async () => { await api.report(f); setF({ name: "", url: "", problem: "no_apo", detail: "" }); setPaste(""); return "Reported. We’ll check it, then write to the sponsor."; }); }}>
+      <div className="field"><label htmlFor="r-name">Scholarship</label><input id="r-name" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
+      <div className="field"><label htmlFor="r-url">Link</label><input id="r-url" type="url" required pattern="https?://.*" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} /></div>
+      <div className="field"><label htmlFor="r-prob">What’s wrong</label><select id="r-prob" value={f.problem} onChange={(e) => setF({ ...f, problem: e.target.value as Problem })}>{Object.entries(problems).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+      <div className="field"><label htmlFor="r-det">Details</label><textarea id="r-det" maxLength={2000} value={f.detail} onChange={(e) => setF({ ...f, detail: e.target.value })} /></div>{note}
+      {me || done ? <button className="btn main" disabled={busy}>Send report</button> : <Link href="/join" className="btn main">Join to report</Link>}</form></div>
+    <aside><h2 style={{ fontSize: 24 }}>Not sure? Check it here</h2><div className="field"><label htmlFor="r-paste">Paste the state drop-down or the eligibility rules</label><textarea id="r-paste" value={paste} onChange={(e) => setPaste(e.target.value)} /></div>
+      {r && <div className={"msg" + (r.verdict === "blocked" ? " bad" : "")} role="status">{verdict}{r.verdict === "wording" && <ul>{r.phrases.map((p) => <li key={p}>“{p}”</li>)}</ul>}
+        {(r.verdict === "blocked" || r.verdict === "wording") && <div style={{ marginTop: 10 }}><button className="btn tiny" onClick={() => setF({ ...f, problem: r.verdict === "blocked" ? "no_apo" : "states_only", detail: r.verdict === "blocked" ? `The state list is missing ${r.missing.join(", ")}.` : `The rules say: “${r.phrases[0]}”` })}>Use this in my report</button></div>}</div>}
+      <h2 style={{ fontSize: 24, marginTop: 32 }}>Or check any page in one click</h2><p>Drag this button to your bookmarks bar. When you’re on an application form, click it. It works on pages behind your own sign-in, reads only the state list, and sends nothing unless you choose to report.</p>
+      {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
+      <a ref={mark} className="btn" onClick={(e) => e.preventDefault()} draggable>Does this form take APO?</a></aside></div></div>;
+}
