@@ -50,7 +50,19 @@ If the normal checks keep turning a real alum away, a moderator opens the review
 
 ## Yearbooks and AOSHS
 
-`aoshs/` holds the redesign proposal for the American Overseas Schools Historical Society, with its own README. `npx tsx scripts/make-yearbooks.ts` matches their school list to ours and writes `src/data/yearbooks.json`.
+`aoshs/` holds the redesign proposal for the American Overseas Schools Historical Society, with its own README. `npx tsx scripts/make-yearbooks.ts` matches their school list to ours and writes `src/data/yearbooks.json`, one entry per scan. The scans stay on AOSHS's file storage.
+
+## Keeping it light
+
+- Members, posts, results and news live in Supabase. Nothing people add goes into the code.
+- Big fixed lists (yearbooks, the archive, map shapes) load the first time a page needs them.
+- Search fetches nothing until someone clicks into it.
+- Yearbook scans are linked, never copied. All of them together would be hundreds of gigabytes.
+- **At about 1,000 members**, move member search into the database. Until then the browser gets the list, and `live.ts` stops at 1,000 names.
+
+## Before launch
+
+Fill in `contact` in `src/lib/config.ts`. The privacy and accessibility page asks people to write there, and says so until it is set.
 
 ## The archive
 

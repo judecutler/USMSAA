@@ -3,11 +3,13 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { Link, useGo } from "@/lib/nav";
 import { useLoad } from "@/lib/store";
 import { find, groups, index, type Corpus, type Hit } from "@/lib/search";
+import { loadBooks } from "@/lib/yearbooks";
 import { Icon } from "./icons";
 const none: Corpus = { members: [], posts: [], news: [], scholarships: [], results: [] };
 export function Search() {
-  const [q, setQ] = useState(""), [open, setOpen] = useState(false), [at, setAt] = useState(-1), [more, setMore] = useState(""), box = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), go = useGo();
-  const [c] = useLoad<Corpus>(async (a) => { const [members, posts, news, scholarships, results] = await Promise.all([a.members(), a.posts(), a.news(), a.scholarships(), a.results()]); return { members, posts, news, scholarships, results }; }, none);
+  const [q, setQ] = useState(""), [open, setOpen] = useState(false), [at, setAt] = useState(-1), [more, setMore] = useState(""), [used, setUsed] = useState(false), box = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), go = useGo();
+  // Nothing is fetched until someone goes to search.
+  const [c, loaded] = useLoad<Corpus>(async (a) => { if (!used) return none; const [members, posts, news, scholarships, results] = await Promise.all([a.members(), a.posts(), a.news(), a.scholarships(), a.results(), loadBooks()]); return { members, posts, news, scholarships, results }; }, none, [used]);
   const rows = useMemo(() => index(c), [c]), hits = useMemo(() => find(rows, q), [rows, q]);
   const shown = groups.map((g) => { const l = hits.filter((h) => h.group === g); return { g, n: l.length, l: l.slice(0, more === g ? 40 : 3) }; }).filter((x) => x.n).sort((a, b) => hits.indexOf(a.l[0]) - hits.indexOf(b.l[0])), flat = shown.flatMap((x) => x.l);
   useEffect(() => {
@@ -23,7 +25,7 @@ export function Search() {
   };
   const item = (h: Hit) => { const i = flat.indexOf(h), p = { id: "hit" + i, role: "option", "aria-selected": i === at, onPointerMove: () => setAt(i), onClick: close, children: <><b>{h.title}</b><span>{h.sub}</span></> }; return h.out ? <a key={i} href={h.href} target="_blank" rel="noopener" {...p} /> : <Link key={i} href={h.href} {...p} />; };
   return <div className="find" ref={box} role="search"><Icon n="search" s={20} />
-    <input ref={input} id="find" type="search" role="combobox" aria-expanded={open && !!q} aria-controls="hits" aria-activedescendant={at >= 0 ? "hit" + at : undefined} aria-label="Search people, schools, scholarships and news" placeholder="Search people, schools, scholarships" autoComplete="off" value={q} onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setAt(-1); setMore(""); setOpen(true); }} onKeyDown={keys} />
-    {open && q.trim() && <div className="hits" id="hits" role="listbox">{shown.map(({ g, n, l }) => <div key={g} role="group" aria-label={g}><div className="grp">{g}{n > l.length && <button onClick={() => setMore(g)}>Show all {n}</button>}</div>{l.map(item)}</div>)}{!flat.length && <p>Nothing for “{q}”. Try a base, a surname or a class year.</p>}</div>}
+    <input ref={input} id="find" type="search" role="combobox" aria-expanded={open && !!q} aria-controls="hits" aria-activedescendant={at >= 0 ? "hit" + at : undefined} aria-label="Search people, schools, scholarships and news" placeholder="Search people, schools, scholarships" autoComplete="off" value={q} onFocus={() => { setUsed(true); setOpen(true); }} onChange={(e) => { setQ(e.target.value); setAt(-1); setMore(""); setOpen(true); }} onKeyDown={keys} />
+    {open && q.trim() && <div className="hits" id="hits" role="listbox">{shown.map(({ g, n, l }) => <div key={g} role="group" aria-label={g}><div className="grp">{g}{n > l.length && <button onClick={() => setMore(g)}>Show all {n}</button>}</div>{l.map(item)}</div>)}{!flat.length && <p>{loaded && c !== none ? `Nothing for “${q}”. Try a base, a surname or a class year.` : "Searching"}</p>}</div>}
   </div>;
 }

@@ -33,13 +33,13 @@ export function Shell({ children }: { children: ReactNode }) {
         {me && <button className={"ico" + (cur("/account") ? " on" : "")} aria-label={"My profile" + (todo ? `, ${todo} new` : "")} aria-expanded={open === "me"} onClick={() => setOpen(open === "me" ? "" : "me")}><Icon n="user" />{!!todo && <i>{todo}</i>}</button>}
         <button className="ico burger" aria-label="Menu" aria-expanded={open === "menu"} onClick={() => setOpen(open === "menu" ? "" : "menu")}><Icon n={open === "menu" ? "close" : "menu"} /></button></div>
       {open === "me" && me && <div className="drop"><strong>{me.full_name}</strong>{mine}</div>}
-      {open === "menu" && <div className="drop"><Link href="/archive">Far East and Euros</Link><Link href="/scholarships/report">Report a scholarship form</Link>{me?.moderator && <Link href="/moderate">Review queue</Link>}<Link href="/safety">Privacy and safety</Link><a href="https://jst.doded.mil/dodea">Get your DoDEA transcript</a>{!me && <Link href="/join">Join or sign in</Link>}</div>}
+      {open === "menu" && <div className="drop"><Link href="/archive">Far East and Euros</Link><Link href="/scholarships/report">Report a scholarship form</Link>{me?.moderator && <Link href="/moderate">Review queue</Link>}<Link href="/privacy">Privacy and accessibility</Link><a href="https://jst.doded.mil/dodea">Get your DoDEA transcript</a>{!me && <Link href="/join">Join or sign in</Link>}</div>}
     </div></header>
     <main>{children}</main>
     <footer className="foot"><div className="wrap cols">
       <div><h3>{org.long}</h3><p className="small">Built and run by E.J. King alumni. Not part of, endorsed by or paid for by DoDEA (also called DoWEA), the Department of Defense or any military service.</p></div>
       <ul>{links.map(([h, t]) => <li key={h}><Link href={h}>{t}</Link></li>)}</ul>
-      <ul><li><Link href="/archive">Far East and Euros archive</Link></li><li><Link href="/scholarships/report">Report a scholarship form</Link></li><li><Link href="/safety">Privacy and safety</Link></li><li><a href="https://jst.doded.mil/dodea">Get your DoDEA transcript</a></li></ul>
+      <ul><li><Link href="/archive">Far East and Euros archive</Link></li><li><Link href="/scholarships/report">Report a scholarship form</Link></li><li><Link href="/privacy">Privacy and accessibility</Link></li><li><a href="https://jst.doded.mil/dodea">Get your DoDEA transcript</a></li></ul>
     </div></footer>
     <nav className="tabs" aria-label="Sections">{([["/", "Home", "home"], ...links] as [string, string, IconName][]).map(([h, t, i]) => <Link key={h} href={h} aria-current={cur(h)}><Icon n={i} />{t}</Link>)}</nav></>;
 }

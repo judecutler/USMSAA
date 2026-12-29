@@ -5,6 +5,8 @@ import { Link } from "@/lib/nav";
 import { BaseOptions, Face, Trail, classOf } from "@/components/ui";
 import { areaList, areaName } from "@/components/RegionMap";
 import { baseById, regionName } from "@/data/bases";
+import { schoolFromText } from "@/data/schools";
+import { bookFor, useBooks } from "@/lib/yearbooks";
 import { isAdult, openName, roleName, topicList } from "@/lib/config";
 import { MailPreview } from "@/components/ContactSettings";
 import { MemberHonors } from "@/components/Records";
@@ -82,12 +84,12 @@ function Write({ me, m }: { me: Me; m: Member }) {
 }
 export function Profile({ slug, initial = null }: { slug: string; initial?: Member | null }) {
   const { me, api } = useApp(), [m, loaded] = useLoad((a) => a.member(slug), initial, [slug]), [why, setWhy] = useState<string | null>(null), { act, busy, done, note } = useAct(), touch = useRef<HTMLElement>(null);
-  useEffect(() => setWhy(null), [slug]);
+  useBooks(); useEffect(() => setWhy(null), [slug]);
   if (!m) return <div className="wrap page"><h1>{loaded ? "This profile isn’t public" : "Loading"}</h1>{loaded && <p>It may be visible to verified members only, or it may not exist. <Link href={me ? "/members" : "/join"}>{me ? "Back to members" : "Join to see more"}</Link></p>}</div>;
-  const mine = me?.slug === m.slug, minor = !!me && !isAdult(me.adult_on), name = first(m.full_name);
+  const mine = me?.slug === m.slug, minor = !!me && !isAdult(me.adult_on), name = first(m.full_name), book = bookFor(schoolFromText(m.school ?? "")?.id, m.class_year ?? null);
   return <article className="wrap page"><style>{`.who{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-bottom:24px}.who h1{margin:0 0 6px;font-size:clamp(30px,4.4vw,46px)}.who p{margin:0;font-size:18px}.who>div{flex:1 1 260px}.prof{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:48px;margin-top:32px}.prof h2{font-size:22px;margin:28px 0 10px}.prof h2:first-child{margin-top:0}.wide{font-size:15px;margin-bottom:4px;padding:20px 22px}
 .touch{margin-top:48px;padding-top:32px;border-top:1px solid var(--line);scroll-margin-top:80px}.touch h2{font-size:28px}.ties{background:var(--sun);color:var(--on-sun);padding:14px 18px;margin-bottom:18px;font-weight:600}.ties li{padding:3px 0}.pickable{min-height:44px;padding:0 14px;background:none;color:var(--ink);font:15px var(--sans);cursor:pointer}@media(max-width:900px){.prof{grid-template-columns:minmax(0,1fr)}}`}</style>
-    <header className="who"><Face m={m} big /><div><h1>{m.full_name}</h1><p><strong>{classOf(m)}</strong>{m.area ? ". Lives in " + areaName(m.area) : ""}</p><p>{m.headline}</p></div>{!mine && <button className="btn main" onClick={() => { touch.current?.scrollIntoView({ block: "start" }); touch.current?.focus({ preventScroll: true }); }}>Write to {name}</button>}</header>
+    <header className="who"><Face m={m} big /><div><h1>{m.full_name}</h1><p><strong>{classOf(m)}</strong>{m.area ? ". Lives in " + areaName(m.area) : ""}{book && <>. <a href={book.url} target="_blank" rel="noopener">{book.year} yearbook</a></>}</p><p>{m.headline}</p></div>{!mine && <button className="btn main" onClick={() => { touch.current?.scrollIntoView({ block: "start" }); touch.current?.focus({ preventScroll: true }); }}>Write to {name}</button>}</header>
     <Trail stops={m.stops} />
     <div className="prof"><div>
       {m.bio && <><h2>About</h2><p>{m.bio}</p></>}

@@ -1,3 +1,5 @@
+/** Where people write about privacy, accessibility and children's data. Must be filled in before launch. */
+export const contact = "";
 export const org = {
   short: "USMSAA",
   // Assumed from the repository name. Change it here and it changes everywhere.

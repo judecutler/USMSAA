@@ -8,6 +8,7 @@ import { MemberCard, SchoolInput, day, today } from "@/components/ui";
 import { famous } from "@/data/history";
 import { topicList } from "@/lib/config";
 import type { Role } from "@/lib/types";
+import { useStill } from "@/lib/motion";
 import { Marquee } from "@/components/Marquee";
 import { NewsImage } from "@/components/NewsImage";
 import { Levels } from "./Scholarships";
@@ -25,9 +26,7 @@ export function Home() {
   const go = useGo(), { me, api } = useApp(), [role, setRole] = useState<Role>("alum"), [school, setSchool] = useState("");
   const [members] = useLoad((a) => a.members(), []), [news] = useLoad((a) => a.news(), []), [sch] = useLoad((a) => a.scholarships(), []);
   const soon = sch.filter((s) => s.deadline && s.deadline >= today() && s.overseas === "yes").slice().sort((a, b) => a.deadline!.localeCompare(b.deadline!)).slice(0, 3);
-  const [at, setAt] = useState(0), [hold, setHold] = useState(false), [still, setStill] = useState(false), line = lines[at];
-  useEffect(() => { try { setStill(localStorage.getItem("still") === "1"); } catch { /* moves until paused */ } }, []);
-  const pause = <button className="pause" onClick={() => { setStill(!still); try { localStorage.setItem("still", still ? "0" : "1"); } catch { /* this visit only */ } }}>{still ? "Play motion" : "Pause motion"}</button>;
+  const [at, setAt] = useState(0), [hold, setHold] = useState(false), [still] = useStill(), line = lines[at];
   useEffect(() => { if (hold || still || matchMedia("(prefers-reduced-motion:reduce)").matches) return; const t = setInterval(() => setAt((x) => (x + 1) % lines.length), 6500); return () => clearInterval(t); }, [hold, still]);
   const iAm = (r: Role) => { setRole(r); setHold(true); setAt(lines.findIndex((l) => l.role === r)); };
   const [lead, ...rest] = news.filter((n) => !/\b(schedule|scoreboard|results)\b/i.test(n.title)).slice(0, 7), stars = famous.slice(0, 3);
@@ -38,7 +37,7 @@ export function Home() {
 .drift{animation:drift 9s ease-in-out infinite alternate}@keyframes drift{from{transform:translate(-7px,5px)}to{transform:translate(9px,-8px)}}
 .reel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,5vw,64px)}.reel h3{font-size:clamp(24px,3vw,34px)}.reel li a{color:var(--ink);text-decoration:none;font-weight:600}.reel li a:hover{text-decoration:underline}
 .reel .pic{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start}@media(max-width:520px){.reel .pic{grid-template-columns:104px minmax(0,1fr)}}.stars{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:clamp(20px,3vw,44px)}.stars h3{font-size:24px;margin-bottom:4px}.stars article:first-child h3{font-size:clamp(30px,4vw,46px)}.stars .sch{font-weight:600;color:var(--sun);margin:0 0 10px}.stars p{margin-bottom:6px}
-.still .drift,.still .mq>div{animation-play-state:paused}.pause{min-height:44px;padding:0 4px;border:0;background:none;color:inherit;font:600 15px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.hero .pause{color:#e3d6f7}.dandy-by{display:flex;flex-direction:column;align-items:flex-end}.dandy-by .dandy{width:100%}@media(prefers-reduced-motion:reduce){.pause{display:none}}
+.still .drift,.still .mq>div{animation-play-state:paused}.hero .quiet{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:#e3d6f7!important}.dandy-by{display:flex;flex-direction:column;align-items:flex-end}.dandy-by .dandy{width:100%}
 .photo{width:100%;height:100%;min-height:260px;object-fit:cover;border-radius:4px}
 @media(max-width:900px){.hero .wrap,.reel,.stars{grid-template-columns:minmax(0,1fr)}.hero .dandy{max-width:460px;margin:auto}}`}</style>
     <section className="hero violet"><div className="wrap">
@@ -49,9 +48,9 @@ export function Home() {
           <fieldset className="picks"><legend>I am</legend>{([["alum", "An alum"], ["student", "A student now"], ["educator", "DoDEA staff"]] as const).map(([k, t]) => <label key={k} className="pick"><input type="radio" name="hero-role" checked={role === k} onChange={() => iAm(k)} />{t}</label>)}</fieldset>
           <div className="field"><label htmlFor="hero-school">{role === "educator" ? "Your school" : "Your last DoDEA school"}</label><SchoolInput id="hero-school" value={school} onChange={setSchool} /></div>
           <button className="btn main">{me ? "Go to my account" : "Join free"}</button></form></div>
-      <div className="dandy-by"><Dandelion />{pause}</div></div></section>
+      <div className="dandy-by"><Dandelion /><Link className="quiet" href="/privacy">Privacy and accessibility</Link></div></div></section>
 
-    <section className="band"><div className="wrap"><div className="head"><h2>Where we ended up</h2><Link href={me ? "/account/card" : "/join"}>Add yourself</Link></div><HeatMap /><Marquee />{pause}</div></section>
+    <section className="band"><div className="wrap"><div className="head"><h2>Where we ended up</h2><Link href={me ? "/account/card" : "/join"}>Add yourself</Link></div><HeatMap /><Marquee /></div></section>
 
     <section className="band wash"><div className="wrap"><div className="head"><h2>Ask someone who has done it</h2><Link href="/members">See all members</Link></div>
       <div className="tags" style={{ marginBottom: 24 }}>{topicList.slice(0, 8).map((t) => <Link key={t} className="tag" style={{ padding: "9px 14px", textDecoration: "none", background: "var(--paper)" }} href="/members" onClick={() => { try { sessionStorage.setItem("topic", t); } catch { /* opens unfiltered */ } }}>{t}</Link>)}</div>

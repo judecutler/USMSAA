@@ -1,7 +1,6 @@
 "use client";
 // The one map behind the site. MapLibre and the outlines arrive only when a map is about to be seen, and nothing here re-renders while you move.
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import type { ExpressionSpecification, FilterSpecification, GeoJSONSourceSpecification, LayerSpecification, LngLatBoundsLike, Map as GL, StyleSpecification } from "maplibre-gl";
 import { regionName, type Region } from "@/data/bases";
 
@@ -113,15 +112,6 @@ export function WorldMap({ label, start, layers, sources, icons, ready, tiles, c
       <div ref={tag} className="wm-tip" aria-hidden="true" hidden><b /><span /></div>
       {credit && <p className="wm-by"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>}</>}
     {children}<style>{style}</style></div>;
-}
-/** A popup that stays until closed. Its content is ordinary React, so links and buttons behave as they do elsewhere. */
-export function Pop({ kit, at, gap = 14, onClose, children }: { kit: Kit; at: Spot; gap?: number; onClose: () => void; children: ReactNode }) {
-  const [el] = useState(() => document.createElement("div")), [x, y] = at, shut = useRef(onClose); shut.current = onClose;
-  useEffect(() => {
-    const p = new kit.gl.Popup({ offset: gap, maxWidth: "280px", focusAfterOpen: false, closeOnClick: false }).setLngLat([x, y]).setDOMContent(el).addTo(kit.map); let ours = false; p.on("close", () => !ours && shut.current());
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && shut.current(); addEventListener("keydown", esc); return () => { ours = true; removeEventListener("keydown", esc); p.remove(); };
-  }, [kit, x, y, gap, el]);
-  return createPortal(children, el);
 }
 const style = `.wm{--sea:light-dark(#e9e2f5,#130c1c);--ground:light-dark(#fff,#291e3a);--edge:light-dark(#c9bbdf,#4a3a63);--road:light-dark(#d9cdea,#46365f);--base:light-dark(#fff0b8,#4b3d1c);--gone:light-dark(#6b5f7c,#b9adc9);--h1:light-dark(#e3d8f4,#3f2b61);--h2:light-dark(#bfa9e4,#5d4190);--h3:light-dark(#9674cd,#7f5dbd);--h4:light-dark(#6a42a9,#a886e2);--h5:light-dark(#3b1a70,#d9c6fa);
 position:relative;height:560px;background:var(--sea);overflow:hidden;border-radius:4px}.wm-map{position:absolute!important;inset:0;opacity:0;transition:opacity .3s}.wm.on .wm-map{opacity:1}.wm-no{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;max-width:none;text-align:center;color:var(--soft)}

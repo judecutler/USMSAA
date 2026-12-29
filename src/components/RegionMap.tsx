@@ -2,11 +2,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ExpressionSpecification, GeoJSONSource, LayerSpecification, MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
 import map from "@/data/map.json";
-import { areaOf, baseById, bases, life, shortName, statusIn, THIS_YEAR, type Base, type Region, type Status } from "@/data/bases";
+import { baseById, bases, life, shortName, statusIn, THIS_YEAR, type Base, type Region, type Status } from "@/data/bases";
 import { leadSchool, schoolsAt } from "@/data/schools";
-import { Link } from "@/lib/nav";
+import { useGo } from "@/lib/nav";
 import { useApp, useLoad } from "@/lib/store";
-import { BOLD, collect, FONT, point, Pop, regionBox, WorldMap, type Feature, type Features, type Kit, type Spot, type Tone } from "./WorldMap";
+import { BOLD, collect, FONT, point, regionBox, WorldMap, type Feature, type Features, type Kit, type Spot, type Tone } from "./WorldMap";
 
 const areas = map.areas as unknown as Record<string, { name: string; at: Spot }>;
 export const areaName = (k: string | null) => (k ? k === "ZZ" ? "another country" : areas[k]?.name ?? k : "");
@@ -38,8 +38,8 @@ export function heatLayers(t: Tone): LayerSpecification[] {
 const tiny = collect(TINY.map((k) => point(areas[k].at, { k })));
 export function HeatMap() {
   const { api, me } = useApp(), [counts] = useLoad((a) => a.areas(), {} as Record<string, number>), max = Math.max(5, ...Object.values(counts));
-  const [kit, setKit] = useState<Kit | null>(null), [pop, setPop] = useState<{ k: string; at: Spot } | null>(null), [lit, setLit] = useState(0), now = useRef(counts); now.current = counts;
-  const list = Object.entries(counts).sort((a, b) => b[1] - a[1]), low = (s: number) => Math.max(5, Math.floor(((s - 1) / 5) ** 2 * max) + 1), said = (k: string) => (now.current[k] ? `${now.current[k]} members` : "Fewer than 5 members");
+  const [kit, setKit] = useState<Kit | null>(null), go = useGo(), leave = useRef(go), [lit, setLit] = useState(0), now = useRef(counts); now.current = counts; leave.current = go;
+  const list = Object.entries(counts).sort((a, b) => b[1] - a[1]), low = (s: number) => Math.max(5, Math.floor(((s - 1) / 5) ** 2 * max) + 1), said = (k: string) => (now.current[k] ? `${now.current[k]} members. Click to see them` : "Fewer than 5 members");
   useEffect(() => { if (kit) for (const k of Object.keys(areas)) { const s = step(counts[k] ?? 0, max), v = { s, dim: !!lit && s !== lit }; kit.map.setFeatureState({ source: "areas", id: k }, v); if (TINY.includes(k)) kit.map.setFeatureState({ source: "tiny", id: k }, v); } }, [kit, counts, max, lit]);
   useEffect(() => { if (kit) show(kit, "me", collect(me?.area && areas[me.area] ? [point(areas[me.area].at, {})] : [])); }, [kit, me?.area]);
   useEffect(() => {
@@ -47,12 +47,11 @@ export function HeatMap() {
     const mark = (k: string) => { if (k === on) return; for (const [id, v] of [[on, false], [k, true]] as const) if (id) { m.setFeatureState({ source: "areas", id }, { on: v }); if (TINY.includes(id)) m.setFeatureState({ source: "tiny", id }, { on: v }); } on = k; m.getCanvas().style.cursor = k ? "pointer" : ""; };
     const at = (e: MapMouseEvent) => String((under(kit, e, ["heat-tiny"]) ?? m.queryRenderedFeatures(e.point, { layers: ["under-heat"] })[0])?.properties.k ?? "");
     const move = (e: MapMouseEvent) => { if (kit.touch) return; const k = at(e); mark(k); kit.tip(k ? [e.lngLat.lng, e.lngLat.lat] : null, areas[k]?.name, k ? said(k) : ""); }, out = () => { mark(""); kit.tip(null); };
-    const tap = (e: MapMouseEvent) => { const k = at(e); mark(k); kit.tip(null); setPop(k ? { k, at: [e.lngLat.lng, e.lngLat.lat] } : null); };
+    const tap = (e: MapMouseEvent) => { const k = at(e); mark(k); if (!k || !now.current[k]) return; try { sessionStorage.setItem("area", k); } catch { /* opens unfiltered */ } leave.current("/members"); };
     m.on("mousemove", move); m.on("mouseout", out); m.on("dragstart", out); m.on("click", tap); return () => { m.off("mousemove", move); m.off("mouseout", out); m.off("dragstart", out); m.off("click", tap); };
   }, [kit]);
   return <div><WorldMap label="World map shaded by how many members live in each place. The full list is under the map." start={opening("americas")} layers={heatLayers} ready={setKit}
-    sources={{ tiny: { type: "geojson", data: tiny as never, promoteId: "k" }, me: { type: "geojson", data: collect([]) as never } }}>
-    {kit && pop && <Pop kit={kit} at={pop.at} gap={8} onClose={() => setPop(null)}><b>{areas[pop.k].name}</b><p>{said(pop.k)}</p>{!!counts[pop.k] && <Link className="btn tiny" href="/members" onClick={() => { try { sessionStorage.setItem("area", pop.k); } catch { /* opens unfiltered */ } }}>See members here</Link>}</Pop>}</WorldMap>
+    sources={{ tiny: { type: "geojson", data: tiny as never, promoteId: "k" }, me: { type: "geojson", data: collect([]) as never } }}></WorldMap>
     <div className="row" style={{ justifyContent: "space-between", margin: "16px 0 0", alignItems: "start" }}>
       <div className="scale" onPointerLeave={() => setLit(0)}>{[1, 2, 3, 4, 5].map((s) => <button key={s} onPointerEnter={() => setLit(s)} onFocus={() => setLit(s)} onBlur={() => setLit(0)} aria-label={`${low(s)} or more members`}><i className={"h" + s} />{low(s)}+</button>)}</div>
       <details className="plain"><summary>All {list.length} places</summary><ol>{list.map(([k, n]) => <li key={k}><span>{areaName(k)}</span><i style={{ width: `${(n / max) * 100}%` }} /><b>{n}</b></li>)}</ol></details></div>
@@ -102,34 +101,26 @@ const ran = (b: Base) => { const l = life[b.id]; return l ? `${l.from} to ${l.to
 
 /** Every community with a school. Drag the year to watch them open and close. `near` starts the map at the chosen school. */
 export function SchoolMap({ sel, pick, show: filter, setShow, near }: { sel: string; pick: (id: string) => void; show: Show; setShow: (s: Show) => void; near?: boolean }) {
-  const { api } = useApp(), [year, setYear] = useState(THIS_YEAR), [kit, setKit] = useState<Kit | null>(null), [pop, setPop] = useState(""), was = useRef(sel), b = baseById(pop), chosen = baseById(sel);
+  const { api } = useApp(), [year, setYear] = useState(THIS_YEAR), [kit, setKit] = useState<Kit | null>(null), was = useRef(sel), open = useRef(pick), chosen = baseById(sel); open.current = pick;
   const count = (s: Status) => bases.filter((b) => statusIn(b, year) === s).length, data = useMemo(() => schoolPoints(year, filter, sel), [year, filter, sel]);
   useEffect(() => { if (kit) { show(kit, "schools", data.rest); show(kit, "chosen", data.chosen); } }, [kit, data]);
-  useEffect(() => { if (b && !onMap(b, year, filter)) setPop(""); }, [b, year, filter]);
   // Chosen somewhere else on the page: go there. Chosen on the map: it's already in view.
-  useEffect(() => { if (!kit || !chosen || was.current === sel) return; was.current = sel; setPop(""); kit.fly({ center: [chosen.lon, chosen.lat], zoom: Math.max(kit.map.getZoom(), 6) }); }, [kit, sel, chosen]);
+  useEffect(() => { if (!kit || !chosen || was.current === sel) return; was.current = sel; kit.fly({ center: [chosen.lon, chosen.lat], zoom: Math.max(kit.map.getZoom(), 3) }); }, [kit, sel, chosen]);
   useEffect(() => {
-    if (!kit) return; const { map: m } = kit, layers = ["chosen", "marks"], el = document.createElement("div"), pin = new kit.gl.Marker({ element: el }); el.className = "lift"; el.setAttribute("aria-hidden", "true"); let on = "";
-    const spot = (f: MapGeoJSONFeature) => (f.geometry as unknown as { coordinates: Spot }).coordinates;
-    // Dots that touch the one under the pointer. From far out, Germany is one patch of them.
-    const touching = (f: MapGeoJSONFeature) => { const c = m.project(spot(f)), r = kit.touch ? 18 : 9; return [...new Map(m.queryRenderedFeatures([[c.x - r, c.y - r], [c.x + r, c.y + r]], { layers }).filter((q) => { const p = m.project(spot(q)); return Math.hypot(p.x - c.x, p.y - c.y) <= r; }).map((q) => [String(q.properties.id), q])).values()]; };
+    if (!kit) return; const { map: m } = kit, layers = ["chosen", "marks", "mark-names"], el = document.createElement("div"), pin = new kit.gl.Marker({ element: el }); el.className = "lift"; el.setAttribute("aria-hidden", "true"); let on = "";
     const clear = () => { on = ""; pin.remove(); kit.tip(null); m.getCanvas().style.cursor = ""; };
     const move = (e: MapMouseEvent) => {
       if (kit.touch) return; const f = under(kit, e, layers), key = f ? String(f.properties.id) : ""; if (key === on) return; clear(); if (!f) return; on = key; m.getCanvas().style.cursor = "pointer";
-      const b = baseById(key)!, more = touching(f).length - 1; if (f.layer.id === "marks") { el.className = "lift " + f.properties.icon; pin.setLngLat([b.lon, b.lat]).addTo(m); } kit.tip([b.lon, b.lat], leadSchool(b).short, more ? `${shortName(b)}, and ${more} more right here. Click to zoom in` : `${shortName(b)}. ${ran(b)}`, 18);
+      const b = baseById(key)!; if (f.layer.id !== "chosen") { el.className = "lift " + f.properties.icon; pin.setLngLat([b.lon, b.lat]).addTo(m); } kit.tip([b.lon, b.lat], leadSchool(b).short, `${shortName(b)}. ${ran(b)}`, 18);
     };
-    const tap = (e: MapMouseEvent) => {
-      const f = under(kit, e, layers); clear(); if (!f) return setPop(""); const near = touching(f); if (near.length < 2) return setPop(f.properties.id);
-      setPop(""); const box = new kit.gl.LngLatBounds(); for (const q of near) box.extend(spot(q));
-      m.easeTo({ center: box.getCenter(), zoom: Math.min(10.2, Math.max(m.getZoom() + 1.8, m.cameraForBounds(box, { padding: 110 })?.zoom ?? 0)), duration: 650 });
-    };
+    // One click on a dot or a name opens that school. The map stays where it is.
+    const tap = (e: MapMouseEvent) => { const f = under(kit, e, layers); clear(); if (!f) return; const id = String(f.properties.id); was.current = id; open.current(id); };
     m.on("mousemove", move); m.on("mouseout", clear); m.on("movestart", clear); m.on("click", tap); return () => { clear(); m.off("mousemove", move); m.off("mouseout", clear); m.off("movestart", clear); m.off("click", tap); };
   }, [kit]);
   return <div>
     <div className="row" style={{ marginBottom: 14 }} role="group" aria-label="Show">{(["open", "closed"] as const).map((s) => <button key={s} className="key" aria-pressed={filter === s} onClick={() => setShow(filter === s ? "" : s)}><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><Mark x={9} y={9} s={s} r={6.5} /></svg>{count(s)} {s === "open" ? "active" : "defunct"}</button>)}{year < THIS_YEAR && <span className="small"><svg width="14" height="14" viewBox="0 0 14 14" style={{ display: "inline" }} aria-hidden="true"><circle cx="7" cy="7" r="3.500" className="un" /></svg> {count("unknown")} with no dates found yet</span>}</div>
     <WorldMap label={`World map of schools in ${year}. The same schools are listed further down.`} layers={schoolLayers} icons={schoolIcons} ready={setKit} tiles={!api.demo}
-      start={() => (near && chosen ? { center: [chosen.lon, chosen.lat], zoom: 5 } : opening(chosen?.region ?? "pacific")())} sources={{ schools: { type: "geojson", data: data.rest as never, } as never, chosen: { type: "geojson", data: data.chosen as never } }}>
-      {kit && b && <Pop kit={kit} at={[b.lon, b.lat]} gap={20} onClose={() => setPop("")}><b>{leadSchool(b).short}</b><p>{areaOf(b)}. {ran(b)}</p>{schoolsAt(b.id).length > 1 && <p className="small">Also here: {schoolsAt(b.id).filter((q) => q !== leadSchool(b)).map((q) => q.short).join(", ")}</p>}{b.id !== sel && <button className="btn main tiny" onClick={() => { was.current = b.id; setPop(""); pick(b.id); }}>Open</button>}</Pop>}</WorldMap>
+      start={() => (near && chosen ? { center: [chosen.lon, chosen.lat], zoom: 5 } : opening(chosen?.region ?? "pacific")())} sources={{ schools: { type: "geojson", data: data.rest as never, } as never, chosen: { type: "geojson", data: data.chosen as never } }}></WorldMap>
     <div className="years"><output htmlFor="yr">{year === THIS_YEAR ? "Today" : year}</output><div><div className="hist" aria-hidden="true">{openIn.map((n, i) => <i key={i} className={YEARS[i] <= year ? "in" : ""} style={{ height: (n / peak) * 100 + "%" }} />)}</div>
       <input id="yr" type="range" min={1946} max={THIS_YEAR} value={year} onChange={(e) => setYear(+e.target.value)} aria-label="Year" aria-valuetext={`${year}, ${openIn[year - 1946]} of ${dated.length} dated high schools open`} /><div className="ends"><span>1946</span><span>{year === THIS_YEAR ? `${dated.length} high schools with known dates` : `${openIn[year - 1946]} of ${dated.length} dated high schools open`}</span><span>Today</span></div></div></div>
     <style>{`.key{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--line);border-radius:3px;background:none;color:var(--ink);font:600 15.5px var(--sans);cursor:pointer}.key:hover{border-color:var(--violet-ink)}.key[aria-pressed=true]{background:var(--wash);border-color:var(--violet-ink)}
