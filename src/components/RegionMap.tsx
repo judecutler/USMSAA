@@ -2,14 +2,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ExpressionSpecification, GeoJSONSource, LayerSpecification, MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
 import map from "@/data/map.json";
-import { areaOf, baseById, bases, life, statusIn, THIS_YEAR, type Base, type Region, type Status } from "@/data/bases";
-import { leadSchool } from "@/data/schools";
+import { areaOf, baseById, bases, life, shortName, statusIn, THIS_YEAR, type Base, type Region, type Status } from "@/data/bases";
+import { leadSchool, schoolsAt } from "@/data/schools";
 import { Link } from "@/lib/nav";
 import { useApp, useLoad } from "@/lib/store";
 import { BOLD, collect, FONT, point, Pop, regionBox, WorldMap, type Feature, type Features, type Kit, type Spot, type Tone } from "./WorldMap";
 
 const areas = map.areas as unknown as Record<string, { name: string; at: Spot }>;
-export const order: Region[] = ["americas", "europe", "pacific"];
 export const areaName = (k: string | null) => (k ? k === "ZZ" ? "another country" : areas[k]?.name ?? k : "");
 export const areaList = [...Object.entries(areas).map(([k, a]) => [k, a.name] as const).sort((a, b) => a[1].localeCompare(b[1])), ["ZZ", "Somewhere else"] as const];
 const boxOf = (r: Region): [Spot, Spot] => { const [w, s, e, n] = regionBox[r]; return [[w, s], [e, n]]; };
@@ -77,24 +76,26 @@ const icon = (t: Tone, s: Status, big: boolean) => {
   else { g.beginPath(); g.arc(m, m, 6, 0, 7); g.fillStyle = t.gone; g.fill(); }
   return g.getImageData(0, 0, n, n);
 };
-const schoolIcons = (t: Tone) => ({ room: new ImageData(76, 76), ...Object.fromEntries((["open", "closed", "unknown"] as const).flatMap((s) => [[s, icon(t, s, false)], ["sel-" + s, icon(t, s, true)]])) });
-export const CLUSTER = { cluster: true, clusterRadius: 40, clusterMaxZoom: 9, clusterProperties: { open: ["+", ["get", "open"]] } };
+const schoolIcons = (t: Tone) => (Object.fromEntries((["open", "closed", "unknown"] as const).flatMap((s) => [[s, icon(t, s, false)], ["sel-" + s, icon(t, s, true)]])));
+/** One mark per base at every zoom. The school's name leads and the base sits under it. Close up, the base heads the list of all its schools. */
+export const CLOSE = 7.5;
 export function schoolLayers(t: Tone): LayerSpecification[] {
-  const group = ["has", "point_count"], dead = ["==", ["get", "open"], 0], label = { "text-variable-anchor": ["left", "right", "top", "bottom"] as ("left" | "right" | "top" | "bottom")[], "text-radial-offset": 1, "text-justify": "auto" as const, "text-size": 14, "text-max-width": 20, "icon-allow-overlap": true, "icon-image": x(["get", "icon"]) };
+  const say = (big: number) => { const name = ["get", "name"], base = ["get", "base"], small = { "font-scale": .82, "text-font": ["literal", FONT] }, bold = { "font-scale": big, "text-font": ["literal", BOLD] };
+    return { near: ["format", base, small, "\n", {}, name, bold, ["get", "rest"], small], far: ["format", name, bold, "\n", {}, base, small] }; };
+  const label = { "text-variable-anchor": ["left", "right", "top", "bottom"] as ("left" | "right" | "top" | "bottom")[], "text-radial-offset": 1, "text-justify": "auto" as const, "text-size": 14, "text-line-height": 1.25, "text-max-width": 24 }, icon = { "icon-allow-overlap": true, "icon-image": x(["get", "icon"]) }, a = say(1), b = say(1.12);
   return [
-    { id: "clusters", type: "circle", source: "schools", filter: x(group) as never, paint: { "circle-color": x(["case", dead, t.paper, t.violet]), "circle-radius": x(["step", ["get", "point_count"], 16, 5, 19, 15, 24]), "circle-stroke-width": 2.5, "circle-stroke-color": x(["case", dead, t.gone, t.sun]) } },
     // High schools are named from the start. The others wait until there's room for them.
-    { id: "marks", type: "symbol", source: "schools", filter: x(["!", group]) as never, layout: { ...label, "text-field": x(["step", ["zoom"], ["case", ["==", ["get", "high"], 1], ["get", "name"], ""], 5.5, ["get", "name"]]), "text-font": FONT, "text-optional": true, "symbol-sort-key": x(["get", "rank"]) }, paint: { "text-color": t.ink, "text-halo-color": t.land, "text-halo-width": 1.6 } },
-    // Above the marks so that it's placed first. Its clear icon keeps names from running under the bubble.
-    { id: "cluster-n", type: "symbol", source: "schools", filter: x(group) as never, layout: { "text-field": ["to-string", ["get", "point_count"]], "text-font": BOLD, "text-size": 15, "text-allow-overlap": true, "icon-image": "room", "icon-allow-overlap": true }, paint: { "text-color": x(["case", dead, t.gone, "#ffffff"]) } },
-    { id: "chosen", type: "symbol", source: "chosen", layout: { ...label, "text-field": x(["get", "name"]), "text-font": BOLD, "text-size": 16, "text-radial-offset": 1.25, "text-allow-overlap": true }, paint: { "text-color": t.violetInk, "text-halo-color": t.land, "text-halo-width": 2.2 } },
+    { id: "mark-names", type: "symbol", source: "schools", layout: { ...label, "text-field": x(["step", ["zoom"], ["case", ["==", ["get", "high"], 1], a.far, ["format", "", {}]], 5.5, a.far, CLOSE, a.near]), "text-font": FONT, "symbol-sort-key": x(["get", "rank"]) }, paint: { "text-color": t.ink, "text-halo-color": t.land, "text-halo-width": 1.6 } },
+    // Upper layers are placed first, so no name ever covers a dot.
+    { id: "marks", type: "symbol", source: "schools", layout: { ...icon, "icon-size": x(["interpolate", ["linear"], ["zoom"], 1, .6, 3, .78, 6, 1.1, 10, 1.3]), "symbol-sort-key": x(["-", 0, ["get", "rank"]]) } },
+    { id: "chosen", type: "symbol", source: "chosen", layout: { ...label, ...icon, "icon-size": x(["interpolate", ["linear"], ["zoom"], 1, .8, 6, 1.1]), "text-field": x(["step", ["zoom"], b.far, CLOSE, b.near]), "text-font": FONT, "text-size": 15, "text-radial-offset": 1.25, "text-allow-overlap": true }, paint: { "text-color": t.violetInk, "text-halo-color": t.land, "text-halo-width": 2.2 } },
   ];
 }
 type Show = "" | "open" | "closed";
 const onMap = (b: Base, year: number, filter: Show) => { const s = statusIn(b, year); return s !== "before" && (!filter || s === filter); };
-/** The communities standing in a given year. The chosen one is left out of the clusters, so it's never hidden inside a number. */
+/** The communities standing in a given year. The chosen one is drawn apart, on top. */
 export function schoolPoints(year: number, filter: Show, chosen: string): { rest: Features; chosen: Features } {
-  const make = (b: Base, big = ""): Feature => { const s = statusIn(b, year), lead = leadSchool(b), high = /high|unit/.test(lead.level) ? 1 : 0; return point([b.lon, b.lat], { id: b.id, name: lead.short, icon: big + s, open: s === "closed" ? 0 : 1, high, rank: (high ? 0 : 2) + (s === "open" ? 0 : 1) - b.schools.length / 20 }); };
+  const make = (b: Base, big = ""): Feature => { const s = statusIn(b, year), lead = leadSchool(b), high = /high|unit/.test(lead.level) ? 1 : 0; return point([b.lon, b.lat], { id: b.id, name: lead.short, base: shortName(b), rest: schoolsAt(b.id).filter((q) => q !== lead).map((q) => "\n" + q.short).join(""), icon: big + s, open: s === "closed" ? 0 : 1, high, rank: (high ? 0 : 2) + (s === "open" ? 0 : 1) - b.schools.length / 20 }); };
   const all = bases.filter((b) => onMap(b, year, filter)), one = all.find((b) => b.id === chosen); return { rest: collect(all.filter((b) => b !== one).map((b) => make(b))), chosen: collect(one ? [make(one, "sel-")] : []) };
 }
 const ran = (b: Base) => { const l = life[b.id]; return l ? `${l.from} to ${l.to ?? "now"}` : b.closed ? "Defunct" : "Active"; };
@@ -108,28 +109,27 @@ export function SchoolMap({ sel, pick, show: filter, setShow, near }: { sel: str
   // Chosen somewhere else on the page: go there. Chosen on the map: it's already in view.
   useEffect(() => { if (!kit || !chosen || was.current === sel) return; was.current = sel; setPop(""); kit.fly({ center: [chosen.lon, chosen.lat], zoom: Math.max(kit.map.getZoom(), 6) }); }, [kit, sel, chosen]);
   useEffect(() => {
-    if (!kit) return; const { map: m } = kit, layers = ["chosen", "marks", "clusters"], el = document.createElement("div"), pin = new kit.gl.Marker({ element: el }); el.className = "lift"; el.setAttribute("aria-hidden", "true"); let on = "";
-    const spot = (f: MapGeoJSONFeature) => (f.geometry as unknown as { coordinates: Spot }).coordinates, leaves = (f: MapGeoJSONFeature, n = 100) => (m.getSource("schools") as GeoJSONSource).getClusterLeaves(f.properties.cluster_id, n, 0);
+    if (!kit) return; const { map: m } = kit, layers = ["chosen", "marks"], el = document.createElement("div"), pin = new kit.gl.Marker({ element: el }); el.className = "lift"; el.setAttribute("aria-hidden", "true"); let on = "";
+    const spot = (f: MapGeoJSONFeature) => (f.geometry as unknown as { coordinates: Spot }).coordinates;
+    // Dots that touch the one under the pointer. From far out, Germany is one patch of them.
+    const touching = (f: MapGeoJSONFeature) => { const c = m.project(spot(f)), r = kit.touch ? 18 : 9; return [...new Map(m.queryRenderedFeatures([[c.x - r, c.y - r], [c.x + r, c.y + r]], { layers }).filter((q) => { const p = m.project(spot(q)); return Math.hypot(p.x - c.x, p.y - c.y) <= r; }).map((q) => [String(q.properties.id), q])).values()]; };
     const clear = () => { on = ""; pin.remove(); kit.tip(null); m.getCanvas().style.cursor = ""; };
     const move = (e: MapMouseEvent) => {
-      if (kit.touch) return; const f = under(kit, e, layers), key = f ? String(f.properties.id ?? "c" + f.properties.cluster_id) : ""; if (key === on) return; clear(); if (!f) return; on = key; m.getCanvas().style.cursor = "pointer"; const at = spot(f);
-      if (f.properties.cluster_id === undefined) { const b = baseById(f.properties.id)!; if (f.layer.id === "marks") { el.className = "lift " + f.properties.icon; pin.setLngLat([b.lon, b.lat]).addTo(m); } kit.tip([b.lon, b.lat], leadSchool(b).short, `${areaOf(b)}. ${ran(b)}`, 18); return; }
-      leaves(f).then((l) => { if (on !== key) return; const n = l.map((q) => q.properties!).sort((a, b) => a.rank - b.rank).map((q) => q.name); kit.tip(at, n.slice(0, 3).join(", "), n.length > 3 ? `and ${n.length - 3} more. Click to open them up` : "Click to open them up", 28); }).catch(() => {});
+      if (kit.touch) return; const f = under(kit, e, layers), key = f ? String(f.properties.id) : ""; if (key === on) return; clear(); if (!f) return; on = key; m.getCanvas().style.cursor = "pointer";
+      const b = baseById(key)!, more = touching(f).length - 1; if (f.layer.id === "marks") { el.className = "lift " + f.properties.icon; pin.setLngLat([b.lon, b.lat]).addTo(m); } kit.tip([b.lon, b.lat], leadSchool(b).short, more ? `${shortName(b)}, and ${more} more right here. Click to zoom in` : `${shortName(b)}. ${ran(b)}`, 18);
     };
-    const tap = async (e: MapMouseEvent) => {
-      const f = under(kit, e, layers); clear(); if (!f) return setPop(""); if (f.properties.cluster_id === undefined) return setPop(f.properties.id);
-      setPop(""); try {
-        const [z, l] = await Promise.all([(m.getSource("schools") as GeoJSONSource).getClusterExpansionZoom(f.properties.cluster_id), leaves(f)]), box = new kit.gl.LngLatBounds(); for (const q of l) box.extend((q.geometry as unknown as { coordinates: Spot }).coordinates);
-        m.easeTo({ center: box.getCenter(), zoom: Math.min(10.2, Math.max(z + .1, m.getZoom() + 1.5, Math.min(9, m.cameraForBounds(box, { padding: 70 })?.zoom ?? 0))), duration: 650 });
-      } catch { /* the year moved and the cluster is gone */ }
+    const tap = (e: MapMouseEvent) => {
+      const f = under(kit, e, layers); clear(); if (!f) return setPop(""); const near = touching(f); if (near.length < 2) return setPop(f.properties.id);
+      setPop(""); const box = new kit.gl.LngLatBounds(); for (const q of near) box.extend(spot(q));
+      m.easeTo({ center: box.getCenter(), zoom: Math.min(10.2, Math.max(m.getZoom() + 1.8, m.cameraForBounds(box, { padding: 110 })?.zoom ?? 0)), duration: 650 });
     };
     m.on("mousemove", move); m.on("mouseout", clear); m.on("movestart", clear); m.on("click", tap); return () => { clear(); m.off("mousemove", move); m.off("mouseout", clear); m.off("movestart", clear); m.off("click", tap); };
   }, [kit]);
   return <div>
     <div className="row" style={{ marginBottom: 14 }} role="group" aria-label="Show">{(["open", "closed"] as const).map((s) => <button key={s} className="key" aria-pressed={filter === s} onClick={() => setShow(filter === s ? "" : s)}><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><Mark x={9} y={9} s={s} r={6.5} /></svg>{count(s)} {s === "open" ? "active" : "defunct"}</button>)}{year < THIS_YEAR && <span className="small"><svg width="14" height="14" viewBox="0 0 14 14" style={{ display: "inline" }} aria-hidden="true"><circle cx="7" cy="7" r="3.500" className="un" /></svg> {count("unknown")} with no dates found yet</span>}</div>
     <WorldMap label={`World map of schools in ${year}. The same schools are listed further down.`} layers={schoolLayers} icons={schoolIcons} ready={setKit} tiles={!api.demo}
-      start={() => (near && chosen ? { center: [chosen.lon, chosen.lat], zoom: 5 } : opening(chosen?.region ?? "pacific")())} sources={{ schools: { type: "geojson", data: data.rest as never, ...CLUSTER } as never, chosen: { type: "geojson", data: data.chosen as never } }}>
-      {kit && b && <Pop kit={kit} at={[b.lon, b.lat]} gap={20} onClose={() => setPop("")}><b>{leadSchool(b).short}</b><p>{areaOf(b)}</p><p className="small">{ran(b)}</p>{b.id !== sel && <button className="btn main tiny" onClick={() => { was.current = b.id; setPop(""); pick(b.id); }}>Open</button>}</Pop>}</WorldMap>
+      start={() => (near && chosen ? { center: [chosen.lon, chosen.lat], zoom: 5 } : opening(chosen?.region ?? "pacific")())} sources={{ schools: { type: "geojson", data: data.rest as never, } as never, chosen: { type: "geojson", data: data.chosen as never } }}>
+      {kit && b && <Pop kit={kit} at={[b.lon, b.lat]} gap={20} onClose={() => setPop("")}><b>{leadSchool(b).short}</b><p>{areaOf(b)}. {ran(b)}</p>{schoolsAt(b.id).length > 1 && <p className="small">Also here: {schoolsAt(b.id).filter((q) => q !== leadSchool(b)).map((q) => q.short).join(", ")}</p>}{b.id !== sel && <button className="btn main tiny" onClick={() => { was.current = b.id; setPop(""); pick(b.id); }}>Open</button>}</Pop>}</WorldMap>
     <div className="years"><output htmlFor="yr">{year === THIS_YEAR ? "Today" : year}</output><div><div className="hist" aria-hidden="true">{openIn.map((n, i) => <i key={i} className={YEARS[i] <= year ? "in" : ""} style={{ height: (n / peak) * 100 + "%" }} />)}</div>
       <input id="yr" type="range" min={1946} max={THIS_YEAR} value={year} onChange={(e) => setYear(+e.target.value)} aria-label="Year" aria-valuetext={`${year}, ${openIn[year - 1946]} of ${dated.length} dated high schools open`} /><div className="ends"><span>1946</span><span>{year === THIS_YEAR ? `${dated.length} high schools with known dates` : `${openIn[year - 1946]} of ${dated.length} dated high schools open`}</span><span>Today</span></div></div></div>
     <style>{`.key{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--line);border-radius:3px;background:none;color:var(--ink);font:600 15.5px var(--sans);cursor:pointer}.key:hover{border-color:var(--violet-ink)}.key[aria-pressed=true]{background:var(--wash);border-color:var(--violet-ink)}

@@ -4,34 +4,35 @@ import { Link, useGo } from "@/lib/nav";
 import { useAct, useApp, useLoad } from "@/lib/store";
 import { Face, classOf, day } from "@/components/ui";
 import { SchoolHonors } from "@/components/Records";
-import { SchoolMap, order } from "@/components/RegionMap";
-import { areaOf, baseById, life, regionName, shortName, THIS_YEAR } from "@/data/bases";
-import { leadSchool, resolvePlace, schoolFromText, schools, schoolsAt, type SchoolRow } from "@/data/schools";
+import { SchoolMap } from "@/components/RegionMap";
+import { areaOf, baseById, bases, life, shortName, THIS_YEAR } from "@/data/bases";
+import { leadSchool, resolvePlace, schoolFromText, schoolsAt, type SchoolRow } from "@/data/schools";
 import { famous, newsAbout, timeline, timelineSources } from "@/data/history";
 
 const style = `.panel{border-top:4px solid var(--violet-ink);padding-top:24px}.panel h2{margin:0}.sw{display:flex;flex-wrap:wrap;gap:4px 22px;margin:14px 0 0}.sw button{min-height:44px;padding:0;border:0;border-bottom:3px solid transparent;background:none;color:var(--violet-ink);font:600 16px var(--sans);cursor:pointer}.sw button:hover{border-color:var(--line)}.sw button[aria-pressed=true]{border-color:var(--sun);color:var(--ink)}.life{position:relative;height:30px;margin:26px 0 56px;border-bottom:2px solid var(--line)}.life i{position:absolute;bottom:-2px;height:14px;background:var(--sun);border:1.5px solid var(--on-sun)}.life i.off{background:var(--line);border-color:var(--soft)}.life span{position:absolute;bottom:-28px;font-size:14px;color:var(--soft)}.life b{position:absolute;bottom:16px;font-size:15px;white-space:nowrap}
 .cols3{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:32px 44px}.cols3 h3{font-size:21px;margin:0 0 12px}.cols3 article{margin-bottom:20px}.cols3 h4{margin:0 0 4px;font:700 17px/1.3 var(--sans)}.cols3 p{margin:0 0 6px}.mini{display:flex;gap:12px;align-items:center;padding:9px 0;color:var(--ink);text-decoration:none}.mini .face{width:42px;height:42px;font-size:15px}.mini:hover b{text-decoration:underline}.mini small{display:block;font-size:14px;color:var(--soft)}
-.regs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}.regs a{display:flex;justify-content:space-between;gap:14px;min-height:44px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}.regs a .small{text-align:right}.regs a:hover,.regs a[aria-current]{color:var(--violet-ink);font-weight:600}.regs a .small{font-weight:400}.regs summary{width:100%;padding:0;border:0;border-bottom:2px solid var(--violet-ink);border-radius:0;font:700 19px var(--slab);justify-content:space-between}.regs summary:after{content:"+";font-size:24px}.regs details[open]>summary:after{content:"–"}.regs details details summary{font:600 16px var(--sans);border-bottom:1px solid var(--line);margin:0}
+.bases{columns:3;column-gap:44px}.bases section{break-inside:avoid;padding:14px 0 16px;border-top:1px solid var(--line)}.bases h3{margin:0 0 2px;font:600 15px var(--sans);color:var(--soft)}.bases h3 .small{font-weight:400}.bases a{display:block;padding:5px 0;color:var(--ink);text-decoration:none}.bases a.hs{font:700 20px/1.25 var(--slab)}.bases a:hover{text-decoration:underline}.bases a[aria-current]{color:var(--violet-ink);text-decoration:underline;text-decoration-color:var(--sun);text-decoration-thickness:3px}.bases summary{padding:0;border:0;min-height:36px;font:600 15px var(--sans);color:var(--violet-ink)}
 .time{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:32px;overflow-x:auto;margin:0;padding:0 0 14px;list-style:none;scroll-snap-type:x proximity}.time li{scroll-snap-align:start}.time b{display:block;font:700 30px/1.1 var(--slab);color:var(--sun);margin-bottom:6px}
-@media(max-width:900px){.cols3,.regs{grid-template-columns:minmax(0,1fr)}}`;
+@media(max-width:900px){.cols3{grid-template-columns:minmax(0,1fr)}.bases{columns:2}.bases a{padding:9px 0}}@media(max-width:600px){.bases{columns:1}}`;
 
 /** /schools shows the map first. /schools/ej-king-middle-high opens with that school, then the same map. Community ids work too. */
 export function Schools({ id }: { id?: string }) {
   const go = useGo(), [local, setLocal] = useState("ej-king-middle-high"), [show, setShow] = useState<"" | "open" | "closed">(""), panel = useRef<HTMLDivElement>(null);
-  const [wide, setWide] = useState(true); useEffect(() => { setWide(innerWidth > 900); }, []);
+
   const here = resolvePlace(id ?? local), sel = here?.school;
   // On a school's own page the address follows the choice, so it can be shared. On the map page the panel changes in place.
   const choose = (x: string) => (id ? go("/schools/" + x) : setLocal(x));
   const pick = (base: string) => { choose(leadSchool(baseById(base)!).id); if (!id && innerWidth < 900) panel.current?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" }); };
   const archive = <Link href="/archive" className="btn main">Far East and Euros</Link>;
   const map = <SchoolMap sel={here?.base.id ?? ""} pick={pick} show={show} setShow={setShow} near={!!id} />;
-  const detail = <div ref={panel} style={{ scrollMarginTop: 90 }}>{sel ? <SchoolPanel school={sel} top={!!id} choose={choose} /> : <><h1>That school isn’t on the list</h1><p>Find it on the map, or look under All schools below.</p></>}</div>;
-  const line = (s: SchoolRow) => { const b = baseById(s.base)!, to = life[s.base]?.to; return <Link key={s.id} href={"/schools/" + s.id} aria-current={s.id === sel?.id ? "true" : undefined}><span>{s.name}</span><span className="small">{shortName(b)}{s.closed && to ? `, closed ${to}` : ""}</span></Link>; };
-  const of = (r: string, f: (s: SchoolRow) => boolean) => schools.filter((s) => baseById(s.base)!.region === r && f(s)).sort((a, b) => a.name.localeCompare(b.name));
+  const detail = <div ref={panel} style={{ scrollMarginTop: 90 }}>{sel ? <SchoolPanel school={sel} top={!!id} choose={choose} /> : <><h1>That school isn’t on the list</h1><p>Find it on the map, or look through the bases below.</p></>}</div>;
+  // The base is the heading and its schools sit under it, the high school first.
+  const link = (s: SchoolRow) => <Link key={s.id} href={"/schools/" + s.id} className={isHigh(s) ? "hs" : ""} aria-current={s.id === sel?.id ? "true" : undefined}>{s.name}</Link>;
+  const listed = bases.filter((b) => !show || b.closed === (show === "closed")).sort((a, b) => shortName(a).localeCompare(shortName(b)));
   return <><style>{style}</style><div className="wrap page" style={{ paddingBottom: 56 }}>{id ? <>{detail}<div style={{ marginTop: 56 }}><div className="head"><h2>Every school on a map</h2>{archive}</div>{map}</div></> : <><div className="head"><h1 style={{ margin: 0 }}>Schools</h1>{archive}</div>{map}<div style={{ marginTop: 40 }}>{detail}</div></>}</div>
     <section className="band violet"><div className="wrap"><h2>1821 to now</h2><ol className="time">{timeline.map((t) => <li key={t.y}><b>{t.y}</b>{t.t}</li>)}</ol><p className="small" style={{ color: "#d8c8f0", margin: "18px 0 0" }}>From {timelineSources.map(([n, u], i) => <span key={u}>{i ? " and " : ""}<a href={u}>{n}</a></span>)}</p></div></section>
-    <section className="band"><div className="wrap"><h2>All schools</h2><div className="regs">{order.map((r) => { const high = of(r, (s) => !s.closed && isHigh(s)), rest = of(r, (s) => !s.closed && !isHigh(s)), gone = of(r, (s) => s.closed);
-      return <details key={r + wide} open={wide}><summary>{regionName[r]}</summary>{show !== "closed" && <>{high.map(line)}<details><summary>{rest.length} elementary and middle</summary>{rest.map(line)}</details></>}{show !== "open" && <details key={show} open={show === "closed"}><summary>{gone.length} defunct</summary>{gone.map(line)}</details>}</details>; })}</div>
+    <section className="band"><div className="wrap"><h2>Every base and its schools</h2><div className="bases">{listed.map((b) => { const all = schoolsAt(b.id), high = all.filter(isHigh), rest = all.filter((s) => !isHigh(s)), to = life[b.id]?.to;
+      return <section key={b.id}><h3>{shortName(b)}{b.closed && <span className="small"> closed{to ? ` ${to}` : ""}</span>}</h3>{high.map(link)}{rest.length > 2 && high.length ? <details open={rest.some((s) => s.id === sel?.id) || undefined}><summary>{rest.length} elementary and middle</summary>{rest.map(link)}</details> : rest.map(link)}</section>; })}</div>
       <p className="small" style={{ marginTop: 20 }}>Defunct elementary and middle schools aren’t here yet.</p></div></section></>;
 }
 const isHigh = (s: SchoolRow) => s.level === "high" || s.level === "unit";

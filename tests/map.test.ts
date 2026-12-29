@@ -6,7 +6,7 @@ import map from "../src/data/map.json";
 import { bases } from "../src/data/bases";
 import { schools } from "../src/data/schools";
 import { sampleAreas } from "../src/data/sample";
-import { areaList, areaName, CLUSTER, heatLayers, schoolLayers, schoolPoints } from "../src/components/RegionMap";
+import { areaList, areaName, CLOSE, heatLayers, schoolLayers, schoolPoints } from "../src/components/RegionMap";
 import { collect, emptyStyle, NEAR_Z, regionBox, tileLayers, unpackWorld, type Tone } from "../src/components/WorldMap";
 import { find, index } from "../src/lib/search";
 import type { StoredResult } from "../src/lib/archive-types";
@@ -20,7 +20,7 @@ test("every community has real coordinates inside its region's frame", () => {
   for (const b of bases) { const [x0, y0, x1, y1] = regionBox[b.region]; assert.ok(b.lon > x0 && b.lon < x1 && b.lat > y0 && b.lat < y1, b.id); }
 });
 test("every community can be zoomed until it stands alone, with room for a finger, using only our own map", () => {
-  assert.ok(NEAR_Z > CLUSTER.clusterMaxZoom + 1); // past this zoom nothing is grouped
+  assert.ok(NEAR_Z > CLOSE);
   for (const b of bases) for (const c of bases) if (b !== c) assert.ok(px(b, c, NEAR_Z) >= 30, `${b.id} and ${c.id}`);
 });
 test("every place a member can live has a shape and a name, and the outlines are closed and small", () => {
@@ -32,7 +32,7 @@ test("places sit where they should: Berlin in Germany, Kadena in Okinawa and not
   const at = (p: number[]) => [...polygons].filter(([, m]) => m.some((q) => inside(p, q[0]) && !q.slice(1).some((h) => inside(p, h)))).map(([k]) => k);
   assert.deepEqual(at([13.4, 52.5]), ["DEU"]); assert.deepEqual(at([127.8, 26.36]), ["OK-JP"]); assert.deepEqual(at([139.5, 35.9]), ["JP"]); assert.deepEqual(at([-77.5, 37.5]), ["VA"]); assert.deepEqual(at([-30, 40]), []);
 });
-test("the year and the filters decide which schools are on the map, and the chosen one is never hidden in a group", () => {
+test("the year and the filters decide which schools are on the map, every base has its own mark, and the chosen one is drawn apart", () => {
   const ids = (y: number, f: "" | "open" | "closed" = "", c = "") => { const d = schoolPoints(y, f, c); return { rest: d.rest.features.map((q) => q.properties.id), chosen: d.chosen.features.map((q) => q.properties) }; };
   const now = ids(2026, "", "sasebo"); assert.equal(now.rest.length, bases.length - 1); assert.ok(!now.rest.includes("sasebo")); assert.equal(now.chosen[0].name, "E.J. King MHS"); assert.equal(now.chosen[0].icon, "sel-open");
   assert.ok(!ids(1980).rest.includes("kadena") && ids(1981).rest.includes("kadena")); assert.ok(ids(2012, "open").rest.includes("heidelberg") && !ids(2013, "open").rest.includes("heidelberg") && ids(2013, "closed").rest.includes("heidelberg"));
@@ -41,7 +41,7 @@ test("the year and the filters decide which schools are on the map, and the chos
 });
 test("both maps, and the street layers used on the live site, are valid MapLibre styles", () => {
   const tone = new Proxy({}, { get: () => "rgb(1, 2, 3)" }) as Tone, base = emptyStyle(tone, w), geo = (x = {}) => ({ type: "geojson" as const, data: collect([]) as never, ...x });
-  const style = { ...base, sources: { ...base.sources, schools: geo(CLUSTER), chosen: geo(), tiny: geo({ promoteId: "k" }), me: geo(), omt: { type: "vector" as const, url: "https://tiles.openfreemap.org/planet" } }, layers: [...base.layers, ...tileLayers(tone), ...heatLayers(tone), ...schoolLayers(tone)] };
+  const style = { ...base, sources: { ...base.sources, schools: geo(), chosen: geo(), tiny: geo({ promoteId: "k" }), me: geo(), omt: { type: "vector" as const, url: "https://tiles.openfreemap.org/planet" } }, layers: [...base.layers, ...tileLayers(tone), ...heatLayers(tone), ...schoolLayers(tone)] };
   assert.deepEqual(validateStyleMin(style as never).map((e) => e.message), []);
 });
 test("search finds schools by name, base or nickname, and competitions in the archive", () => {
