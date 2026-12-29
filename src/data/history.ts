@@ -10,6 +10,11 @@ export const famous = [
   { name: "Sharon Tate", known: "Film actress", school: "Vicenza American High", place: "Vicenza, Italy", years: "Class of 1961", base: "vicenza", role: "Commuted to school in Vicenza from Verona.", src: ao, srcName: "AOSHS" },
   { name: "Susan Blakely", known: "Actress", school: "Seoul American High", place: "Seoul, South Korea", years: "Class of 1966", base: "seoul", role: "On the cheerleading squad in 1963 and 1964.", src: ao, srcName: "AOSHS" },
   { name: "Mitch Pileggi", known: "Actor, The X-Files", school: "Ankara American High", place: "Ankara, Turkey", years: "", base: "ankara", role: "His music teacher from Ankara is the one who told the historical society about him.", src: "https://aoshs.org/famous-brats/page/6/", srcName: "AOSHS" },
+  { name: "Norman Schwarzkopf", known: "General who led coalition forces in the Gulf War", school: "Frankfurt American High", place: "Frankfurt, Germany", years: "Class of 1951", base: "frankfurt", role: "Spent 1950 at Heidelberg High before Frankfurt.", src: "https://en.wikipedia.org/wiki/Frankfurt_American_High_School", srcName: "Wikipedia" },
+  { name: "Kristin Armstrong", known: "Cyclist, three Olympic golds", school: "Kubasaki High", place: "Okinawa, Japan", years: "Class of 1991", base: "okinawa-camps", role: "A Kubasaki Dragon. She won the Olympic time trial in 2008, 2012 and 2016.", src: "https://en.wikipedia.org/wiki/Kubasaki_High_School", srcName: "Wikipedia" },
+  { name: "The band America", known: "“A Horse with No Name”", school: "London Central High", place: "London, England", years: "", base: "london", role: "Gerry Beckley, Dewey Bunnell and Dan Peek met here as students.", src: "https://en.wikipedia.org/wiki/London_Central_High_School", srcName: "Wikipedia" },
+  { name: "Elizabeth Vargas", known: "Television news anchor", school: "Heidelberg High", place: "Heidelberg, Germany", years: "Class of 1980", base: "heidelberg", role: "Graduated from Heidelberg in 1980.", src: "https://en.wikipedia.org/wiki/Heidelberg_High_School", srcName: "Wikipedia" },
+  { name: "James Clapper", known: "Former Director of National Intelligence", school: "Nürnberg American High", place: "Nürnberg, Germany", years: "", base: "nuernberg", role: "Went to high school in Nürnberg. So did the actress Dianne Wiest.", src: "https://en.wikipedia.org/wiki/Nurnberg_American_High_School", srcName: "Wikipedia" },
   { name: "Sarah Bird", known: "Novelist", school: "Yokota", place: "Yokota, Japan", years: "", base: "yokota", role: "An Air Force kid who went to school at Yokota.", src: ao, srcName: "AOSHS" },
 ];
 export const timeline = [
@@ -21,10 +26,10 @@ export const timeline = [
   { y: "1978", t: "The name DoDDS, Department of Defense Dependents Schools, arrives." },
   { y: "1992", t: "DoDEA is formed as the Cold War ends and bases close." },
   { y: "1994", t: "The stateside schools become DDESS and join the overseas schools under DoDEA." },
-  { y: "2012", t: "Heidelberg High closes. It was the last of the six original high schools in Germany." },
+  { y: "2013", t: "Heidelberg High graduates its final class. It was the last of the six original high schools in Germany." },
   { y: "2026", t: "161 schools and about 67,000 students. The agency starts using a second name, DoWEA." },
 ];
-export const timelineSources = [["DoDEA's 75-year history", "https://www.dodea.edu/about/about-dodea/doweas-75-year-history"], ["Wikipedia on DoDDS", "https://Www.Wikipedia.org/wiki/DoDDS"]];
+export const timelineSources = [["DoDEA's 75-year history", "https://www.dodea.edu/about/about-dodea/doweas-75-year-history"], ["Wikipedia on DoDDS", "https://en.wikipedia.org/wiki/Department_of_Defense_Dependents_Schools"]];
 
 const h = (base: string, title: string, body: string, source_url: string, year?: number): Post => ({ id: "h-" + base, kind: "history", base, title, body, source_url, year, state: "approved" });
 export const histories: Post[] = [
@@ -32,7 +37,16 @@ export const histories: Post[] = [
   h("yokohama", "The first Yo-Hi", "This was the original home of what is now Nile C. Kinnick High, from 1946 until the move to Yokosuka in 1971. Mark Hamill's class of 1969 was one of the last to graduate here.", "https://en.wikipedia.org/wiki/Nile_C._Kinnick_High_School", 1946),
   h("kaiserslautern", "Once the largest", "From 1953 to 1958 the school had a dormitory for about 150 French and German students. By 1982, with more than 1,600 students, it was the largest military-run high school outside the continental United States.", "https://en.wikipedia.org/wiki/Kaiserslautern_High_School", 1953),
   h("kadena", "Kadena High opens", "Kadena High opened in 1981. The class of 1982 had 41 students, and 35 of them graduated.", "https://en.wikipedia.org/wiki/Kadena_High_School", 1981),
-  h("heidelberg", "Last of the original six", "Berlin, Bremen, Frankfurt, Heidelberg, Munich and Nürnberg all opened American high schools in the autumn of 1946. When Heidelberg closed in 2012, none of the six were left.", "https://Www.Wikipedia.org/wiki/DoDDS", 1946),
+  h("berlin", "From a borrowed girls' school to the Wall and after", "The school opened in October 1946 in a requisitioned German girls' school and was called Thomas A. Roberts. The high school got its own building on Am Hegewinkel in 1965 and became Berlin American High. It closed in June 1994, when the Allied troops left. A German secondary school uses the building now.", "https://aoshs.org/collections/school-histories/eu/de/199", 1946),
+  h("bremerhaven", "One school, three towns", "One of the original six. It started in Bremen, moved up the coast to Bremerhaven, and ended in Osterholz-Scharmbeck, where a new school replaced Bremerhaven's in 1979. The Black Hawks lasted until 1993.", "https://aoshs.org/collections/school-histories/eu/de/210", 1946),
+  h("frankfurt", "Reform school to the Eagles", "It opened on 2 September 1946 with 185 students, in a building put up in 1930 as a reform school. The first class had 24 graduates. In 1954 it moved to new buildings near the I.G. Farben headquarters. The teams were the Maroon Raiders until they became the Eagles in 1948–49. It closed in 1995 and went to a German vocational school.", "https://en.wikipedia.org/wiki/Frankfurt_American_High_School", 1946),
+  h("heidelberg", "The last of the six", "Opened on 20 October 1946 in Mark Twain Village. For thirty years it ran from 7th to 12th grade, until a middle school opened at Patrick Henry Village in 1976. The Lions graduated their final class in June 2013. Since 2017 the building has been the Julius-Springer-Schule.", "https://en.wikipedia.org/wiki/Heidelberg_High_School", 1946),
+  h("munich", "47 students, then 1,200", "It began on 15 October 1946 in a house on Holzkirchner Strasse with 47 students. The new campus at Perlacher Forst opened in January 1956, and by 1968 almost 1,200 were enrolled. It closed in June 1992 after the Army left Munich. German schools share the campus today. The dormitory came down in 2013.", "https://en.wikipedia.org/wiki/Munich_American_High_School", 1946),
+  h("nuernberg", "It started in a living room", "The first classes met in a private house in Erlangen in 1946, with about 70 students. After Thanksgiving they moved into a university science building, then to Fürth in 1947, and to a purpose-built school there in January 1952. It ran for 49 years and closed in June 1995.", "https://en.wikipedia.org/wiki/Nurnberg_American_High_School", 1946),
+  h("okinawa-camps", "A school the typhoons kept moving", "Okinawa's first American school opened in a quonset hut at Camp Hayward in November 1946. Typhoon Gloria flattened its successor in July 1949, and classes went on in two family houses. It has been at Kishaba Terrace since 1964, the year it took the name Kubasaki High. By 1973 it had almost 2,000 students in three grades.", "https://en.wikipedia.org/wiki/Kubasaki_High_School", 1946),
+  h("seoul", "Sixty years at Yongsan", "Seoul American High opened in 1959 with 150 students and passed 1,000 at its peak. When U.S. forces moved to Camp Humphreys, enrollment fell to 146. The Falcons closed in 2019.", "https://en.wikipedia.org/wiki/Seoul_American_High_School", 1959),
+  h("london", "Bushy Park to Daws Hill", "London Central opened at Bushy Park in 1952, moved to Bushey Hall in 1962 and to RAF Daws Hill in 1971. About 75 of its last 360 students were boarders. The doors were locked in June 2007.", "https://en.wikipedia.org/wiki/London_Central_High_School", 1952),
+  h("panama", "Red Machine or Bulldogs, by surname", "At Balboa High your last name picked your team. A to K were the Red Machine, L to Z the Bulldogs. The building was started in 1942, and the school closed in 1999.", "https://en.wikipedia.org/wiki/Balboa_High_School_(Panama)", 1942),
   h("bahrain", "A campus on hold", "The Bahrain School was reported not to be operating on campus as of September 2026. High school students could finish the year through the DoDEA Virtual High School or enroll somewhere new..", "https://en.wikipedia.org/wiki/Bahrain_School", 2026),
 ];
 const v = (id: string, base: string, title: string, body: string, source_url: string): Post => ({ id, kind: "victory", base, title, body, source_url, year: 2026, state: "approved" });
@@ -43,3 +57,9 @@ export const victories: Post[] = [
   v("v4", "camp-zama", "Three in a row in Division II cheer", "Zama's third straight Far East title and fifth overall since 1989.", "https://www.stripes.com/sports/pacific/2026-02-06/far-east-cheerleading-championships-20644441.html"),
   v("v5", "kadena", "Far East Division I wrestling champions", "Kadena's eighth Division I team title.", "https://www.stripes.com/sports/pacific/2026-02-03/far-east-individual-wrestling-championships-20612358.html"),
 ];
+
+/** Stories that name this community or its schools. */
+export function newsAbout<T extends { title: string; url: string }>(news: T[], b: { name: string; schools: string[] }): T[] {
+  const keys = [...b.name.replace(/[()]/g, "").split(/,| and /), ...b.schools].map((x) => x.replace(/\b(AB|MCAS|MCB|RAF|NAF|NSF|AFB|Fort|Camp|American|Elementary|Middle|High|Intermediate|Primary|Unit|School|now|camps)\b/g, "").trim().toLowerCase()).filter((x) => x.length > 3);
+  return news.filter((n) => { const t = (n.title + " " + n.url.replace(/[-_/]/g, " ")).toLowerCase(); return keys.some((k) => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(t)); });
+}

@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { geoAlbersUsa, geoConicConformal, geoMercator, geoPath } from "d3-geo";
-import { feature, mesh } from "topojson-client";
+import { feature } from "topojson-client";
 import { tsImport } from "tsx/esm/api";
 const require = createRequire(import.meta.url);
 const read = (p) => JSON.parse(readFileSync(require.resolve(p)));
@@ -19,10 +19,18 @@ const usP = geoAlbersUsa().fitExtent([[8, 8], [612, 392]], states), usPath = geo
 const carP = geoMercator().fitExtent([[432, 392], [616, 466]], box(-84, 16.6, -64.5, 23.4));
 const euP = geoConicConformal().rotate([-12, 0]).parallels([38, 55]).fitExtent([[4, 4], [476, 466]], box(-9, 36, 36, 55.5));
 const paP = geoMercator().fitExtent([[4, 4], [356, 466]], box(119, 12.5, 146.5, 42.5));
+// Each area that can carry a count gets its own path, so it can be shaded. Everything else is one shape per panel.
+const KEY = { "United Kingdom": "GB", Germany: "DEU", Italy: "IT", Spain: "ES", France: "FR", Belgium: "BE", Netherlands: "NL", Turkey: "TR", Japan: "JP", "South Korea": "KR", Philippines: "PH", Guam: "GU", Taiwan: "TW" };
+const west = (ring) => ring.every(([lon, lat]) => lat < 29 && lon < 131); // the Ryukyus, counted apart from the rest of Japan
+const split = (f) => f.properties.name !== "Japan" ? [[KEY[f.properties.name] ?? null, f]] : [["JP", false], ["OK-JP", true]].map(([k, w]) => [k, { ...f, geometry: { type: "MultiPolygon", coordinates: f.geometry.coordinates.filter((p) => west(p[0]) === w) } }]);
+const parts = land.features.flatMap(split), rest = { type: "FeatureCollection", features: parts.filter(([k]) => !k).map(([, f]) => f) };
+const shapes = (proj, clip) => Object.fromEntries(parts.filter(([k]) => k).map(([k, f]) => [k, draw(proj, clip, f)]).filter(([, d]) => d));
+const usShapes = Object.fromEntries(states.features.filter((f) => FIPS[f.id]).map((f) => [FIPS[f.id], usPath(f)]).filter(([, d]) => d));
+const E = [[0, 0], [480, 470]], P = [[0, 0], [360, 470]];
 const panels = {
-  americas: { w: 620, h: 470, land: usPath(mesh(us, us.objects.nation ?? us.objects.states, (a, b) => a === b)), lines: usPath(mesh(us, us.objects.states, (a, b) => a !== b)), inset: draw(carP, [[428, 388], [620, 470]], land), insetBox: [428, 388, 192, 82] },
-  europe: { w: 480, h: 470, land: draw(euP, [[0, 0], [480, 470]], land) },
-  pacific: { w: 360, h: 470, land: draw(paP, [[0, 0], [360, 470]], land) },
+  americas: { w: 620, h: 470, land: "", shapes: usShapes, inset: draw(carP, [[428, 388], [620, 470]], land), insetBox: [428, 388, 192, 82] },
+  europe: { w: 480, h: 470, land: draw(euP, E, rest), shapes: shapes(euP, E) },
+  pacific: { w: 360, h: 470, land: draw(paP, P, rest), shapes: shapes(paP, P) },
 };
 const points = {};
 for (const b of bases) {

@@ -21,7 +21,7 @@ export function liveApi(): Api {
       return p.data ? ({ ...p.data, moderator: !!m.data } as Me) : null;
     },
     async join(i) {
-      ok(await db.auth.signInWithOtp({ email: i.email, options: { emailRedirectTo: back("/account"), data: { full_name: i.full_name, role: i.role, adult_on: adultOn(i.birth), school: i.school, class_year: i.class_year } } }));
+      ok(await db.auth.signInWithOtp({ email: i.email, options: { emailRedirectTo: back("/account"), data: { full_name: i.full_name, role: i.role, adult_on: adultOn(i.birth), school: i.school, class_year: i.class_year, override: i.override } } }));
       return "check-email";
     },
     async signIn(email) { ok(await db.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: back("/account") } })); return "check-email"; },
@@ -44,6 +44,8 @@ export function liveApi(): Api {
     async send(connection_id, body) { ok(await db.from("messages").insert({ connection_id, sender: await uid(), body })); },
     emailCode: (email) => post("/api/verify", { email }),
     confirmCode: (code) => post("/api/verify", { code }),
+    async redeem(c) { if (!ok(await db.rpc("redeem_override", { c }))) throw new Error("That code is wrong, used or expired. Ask the moderator for a new one."); },
+    async makeOverride(why, birth) { return ok(await db.rpc("make_override", { why, birth })) as string; },
     async verify(method, note, file) {
       let file_path: string | null = null;
       if (file) {

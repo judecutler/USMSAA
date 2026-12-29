@@ -20,6 +20,9 @@ export function project(m: Member, viewer: Me | null): Member | null {
   return verified ? m : { ...m, stops: null, fun_facts: null, area: null };
 }
 
+// Kept outside the session so a code made as the moderator works after switching person.
+const overrides = new Map<string, boolean>([["DEMO24681357", false]]);
+const norm = (c: string) => c.toUpperCase().replace(/[^0-9A-Z]/g, "");
 export function demoApi(persona: Persona = "visitor"): Api {
   const all = structuredClone(seed), posts: Post[] = [...histories, ...victories, ...samplePosts].map((p) => ({ ...p })), reports: Report[] = structuredClone(sampleReports);
   let me: Me | null = null, conns: Connection[] = [], code = "", n = 0;
@@ -43,7 +46,7 @@ export function demoApi(persona: Persona = "visitor"): Api {
   return {
     demo: true,
     me: async () => me && structuredClone(me),
-    async join(i) { me = asMe({ ...blank, full_name: i.full_name, role: i.role, school: i.school, class_year: i.class_year }, { verified: "unverified", adult_on: adultOn(i.birth) }); return "signed-in"; },
+    async join(i) { me = asMe({ ...blank, full_name: i.full_name, role: i.role, school: i.school, class_year: i.class_year }, { verified: "unverified", adult_on: adultOn(i.birth) }); if (i.override && overrides.has(norm(i.override))) await this.redeem(i.override); return "signed-in"; },
     async signIn() { me = asMe(by("danielle-okafor")); return "signed-in"; },
     async linkedIn() { throw new Error("LinkedIn sign-in works once the site is connected to its database. In this preview, use the form."); },
     async signOut() { me = null; conns = []; },
@@ -67,6 +70,8 @@ export function demoApi(persona: Persona = "visitor"): Api {
     async send(cid, body) { conns.find((c) => c.id === cid)!.messages.push({ mine: true, body, at: "Just now" }); },
     async emailCode(e) { need(); if (!isSchoolEmail(e)) throw new Error("Use an address ending in dodea.edu or student.dodea.edu."); code = "246810"; },
     async confirmCode(c) { if (!code || c.trim() !== code) throw new Error("That code doesn't match. In this preview the code is 246810."); need().verified = "verified"; },
+    async redeem(c) { const m = need(), k = norm(c), birth = overrides.get(k); if (birth === undefined) throw new Error("That code is wrong, used or expired. Ask the moderator for a new one."); overrides.delete(k); m.verified = "verified"; if (birth) { m.adult_on = null; m.visibility = "private"; } },
+    async makeOverride(_why, birth) { if (!me?.moderator) throw new Error("Moderators only."); const k = crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase(); overrides.set(k, birth); return k.replace(/(.{4})(?=.)/g, "$1-"); },
     async verify(method, note, file) { need().verified = "pending"; queue.unshift({ id: id(), type: "verification", title: me!.full_name + (me!.school ? ", " + me!.school : ""), detail: `Method: ${method.replace("_", " ")}. ${note}${file ? " 1 file." : ""}` }); },
     scholarships: async () => scholarships,
     reports: async () => structuredClone(reports),

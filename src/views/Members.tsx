@@ -13,21 +13,22 @@ export function Members() {
   const { api, me } = useApp(), [all, loaded] = useLoad((a) => a.members(), []);
   const [f, setF] = useState({ q: "", open: "", topic: "", base: "", years: "", region: "", area: "" }), on = (k: string) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   useEffect(() => { try { const t = sessionStorage.getItem("topic"); if (t) { sessionStorage.removeItem("topic"); setF((x) => ({ ...x, topic: t })); } } catch { /* no filter */ } }, []);
+  const [more, setMore] = useState(false);
   const verified = me?.verified === "verified";
   const list = useMemo(() => all.filter((m) => f.q.toLowerCase().split(/\s+/).every((w) => words(m).includes(w)) && (!f.open || m.open_to.includes(f.open as never)) && (!f.topic || m.topics.includes(f.topic))
     && (!f.base || m.stops?.some((s) => s.base === f.base && (!f.years || ((s.from ?? 0) <= +f.years && (s.to ?? s.from ?? 9999) >= +f.years)))) && (!f.region || m.stops?.some((s) => baseById(s.base)?.region === f.region)) && (!f.area || m.area === f.area)), [all, f]);
-  return <div className="wrap page"><h1>Members</h1>
-    <div className="field" style={{ maxWidth: 680 }}><label htmlFor="m-q">Search by name, school, class year, job or college</label><input id="m-q" type="search" value={f.q} onChange={on("q")} placeholder="Kinnick 2009, nurse, University of Washington" /></div>
-    <div className="dir"><aside className="filters">
+  return <div className="wrap page"><style>{`@media(max-width:900px){.fold>div{display:none;margin-top:16px}.fold.open>div{display:block}}`}</style><h1>Members</h1>
+    <div className="field" style={{ maxWidth: 680 }}><label htmlFor="m-q">Name, school, class year, job or college</label><input id="m-q" type="search" value={f.q} onChange={on("q")} placeholder="Kinnick 2009, nurse, University of Washington" /></div>
+    <div className="dir"><aside className={"filters fold" + (more ? " open" : "")}><button className="btn tiny only-phone" aria-expanded={more} onClick={() => setMore(!more)}>Filters</button><div>
       <div className="field"><label htmlFor="m-open">Open to</label><select id="m-open" value={f.open} onChange={on("open")}><option value="">Anything</option>{Object.entries(openName).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
       <div className="field"><label htmlFor="m-topic">Can help with</label><select id="m-topic" value={f.topic} onChange={on("topic")}><option value="">Any topic</option>{topicList.map((t) => <option key={t}>{t}</option>)}</select></div>
       {verified ? <><div className="field"><label htmlFor="m-base">Was stationed at</label><select id="m-base" value={f.base} onChange={on("base")}><option value="">Any base</option><BaseOptions /></select></div>
         {f.base && <div className="field"><label htmlFor="m-years">In the year</label><input id="m-years" inputMode="numeric" value={f.years} onChange={on("years")} placeholder="2006" /></div>}
         <div className="field"><label htmlFor="m-region">Region</label><select id="m-region" value={f.region} onChange={on("region")}><option value="">Any region</option>{Object.entries(regionName).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
         <div className="field"><label htmlFor="m-area">Lives in</label><select id="m-area" value={f.area} onChange={on("area")}><option value="">Anywhere</option>{areaList.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div></>
-        : <p className="small">You’re seeing public profiles. <Link href={me ? "/account" : "/join"}>{me ? "Verify your account" : "Join and verify"}</Link> to see everyone, and to search by base and year.</p>}
+        : <p className="small">You’re seeing public profiles. <Link href={me ? "/account/verify" : "/join"}>{me ? "Verify your account" : "Join and verify"}</Link> to see everyone, and to search by base and year.</p>}
       {api.demo && <p className="sample">Sample members, not real people.</p>}
-    </aside><section aria-live="polite"><p>{loaded ? `${list.length} ${list.length === 1 ? "member" : "members"}` : "Loading"}</p>
+    </div></aside><section aria-live="polite"><p>{loaded ? `${list.length} ${list.length === 1 ? "member" : "members"}` : "Loading"}</p>
       <div className="cards">{list.map((m) => <MemberCard key={m.slug} m={m} />)}</div>
       {loaded && !list.length && <div className="wash" style={{ padding: 24 }}><h3>Nobody matches yet</h3><p>Remove a filter, or invite someone from that base. They’ll show up here once they’re verified.</p></div>}</section></div></div>;
 }
@@ -49,7 +50,7 @@ export function Profile({ slug, initial = null }: { slug: string; initial?: Memb
       {!!m.fun_facts?.length && <><h2>Fun facts</h2><ul>{m.fun_facts.map((x) => <li key={x}>{x}</li>)}</ul></>}</div>
       <aside>{!!m.topics.length && <><h2>Can help with</h2><div className="tags">{m.topics.map((t) => <span key={t} className="tag">{t}</span>)}</div></>}
         <h2>Get in touch</h2>
-        {mine ? <Link href="/account" className="btn">Edit my profile</Link> : me?.verified !== "verified" ? <><p>Verified members can write to {m.full_name.split(" ")[0]}.</p><Link href={me ? "/account" : "/join"} className="btn main">{me ? "Verify my account" : "Join"}</Link></>
+        {mine ? <Link href="/account" className="btn">Edit my profile</Link> : me?.verified !== "verified" ? <><p>Verified members can write to {m.full_name.split(" ")[0]}.</p><Link href={me ? "/account/verify" : "/join"} className="btn main">{me ? "Verify my account" : "Join"}</Link></>
           : done ? note : <><div className="row">{kinds.map((k, i) => <button key={k} className={"btn" + (kind === k || (!kind && !i) ? " main" : "")} aria-pressed={kind === k} onClick={() => setKind(k)}>{asks[k][0]}</button>)}{!kinds.length && <p>{m.full_name.split(" ")[0]} isn’t taking requests from students under 18.</p>}</div>
             {kind && <form style={{ marginTop: 16 }} onSubmit={(e) => { e.preventDefault(); act(async () => { await api.request(m.slug, kind, msg.trim()); return "Request sent. You’ll see the answer in your account."; }); }}><label htmlFor="p-msg">Your message</label><textarea id="p-msg" required maxLength={2000} value={msg} onChange={(e) => setMsg(e.target.value)} /><p className="hint">{asks[kind][1]}</p>{note}<button className="btn main" style={{ marginTop: 10 }} disabled={busy}>Send request</button></form>}</>}
         {m.linkedin && <p style={{ marginTop: 16 }}><a href={m.linkedin} rel="noopener nofollow">LinkedIn profile</a></p>}

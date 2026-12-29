@@ -74,7 +74,8 @@ frankfurt|Frankfurt|europe|Germany|50.13|8.67|Frankfurt American High
 berlin|Berlin|europe|Germany|52.46|13.28|Berlin American High
 munich|Munich|europe|Germany|48.1|11.59|Munich American High
 nuernberg|Nürnberg|europe|Germany|49.47|10.99|Nürnberg American High
-bremerhaven|Bremerhaven|europe|Germany|53.55|8.58|Bremerhaven American High
+bremerhaven|Bremen and Bremerhaven|europe|Germany|53.55|8.58|Bremerhaven American High
+bonn|Bonn|europe|Germany|50.7|7.14|Bonn American High
 bitburg|Bitburg|europe|Germany|49.95|6.56|Bitburg American High
 hahn|Hahn|europe|Germany|49.95|7.26|Hahn American High
 zweibruecken|Zweibrücken|europe|Germany|49.21|7.4|Zweibrücken American High
@@ -105,3 +106,29 @@ export const bases: Base[] = [...parse(OPEN, false), ...parse(CLOSED, true)];
 export const baseById = (id: string) => bases.find((b) => b.id === id);
 export const regionName: Record<Region, string> = { americas: "Americas", europe: "Europe", pacific: "Far East" };
 export const allSchools = bases.flatMap((b) => b.schools.map((s) => ({ school: s, base: b.id })));
+
+const DE = "https://en.wikipedia.org/wiki/List_of_DoDDS_high_schools_in_Germany", W = "https://en.wikipedia.org/wiki/";
+export type Life = { from: number; to?: number; mascot?: string; colors?: string; src: string };
+/** When the high school in each community ran, where a source gives both ends. Missing = not found yet, never a guess. */
+export const life: Record<string, Life> = {
+  ansbach: { from: 1973, mascot: "Cougars", colors: "Blue and gold", src: DE }, augsburg: { from: 1955, to: 1998, mascot: "Apaches", colors: "Blue and gray", src: DE },
+  berlin: { from: 1946, to: 1994, mascot: "Cubs, then Bears", colors: "Maroon and white", src: DE }, bitburg: { from: 1956, to: 2017, mascot: "Barons", colors: "Blue and white", src: DE },
+  bonn: { from: 1971, to: 1997, mascot: "Crusaders", colors: "Red and white", src: DE }, bremerhaven: { from: 1946, to: 1993, mascot: "Black Hawks", colors: "Black and gold", src: DE },
+  frankfurt: { from: 1946, to: 1995, mascot: "Eagles", colors: "Black and gold", src: W + "Frankfurt_American_High_School" }, fulda: { from: 1983, to: 1994, mascot: "Falcons", colors: "Blue and white", src: DE },
+  giessen: { from: 1986, to: 2007, mascot: "Griffins", colors: "Red and black", src: DE }, hahn: { from: 1975, to: 1993, mascot: "Hawks", colors: "Green and yellow", src: DE },
+  hanau: { from: 1976, to: 2008, mascot: "Panthers", colors: "Black and gold", src: DE }, heidelberg: { from: 1946, to: 2013, mascot: "Lions", colors: "Blue and gold", src: W + "Heidelberg_High_School" },
+  karlsruhe: { from: 1958, to: 1995, mascot: "Knights", colors: "Black and white", src: DE }, mannheim: { from: 1956, to: 2011, mascot: "Bison", colors: "Purple and gold", src: DE },
+  munich: { from: 1946, to: 1992, mascot: "Mustangs", colors: "Blue and white", src: W + "Munich_American_High_School" }, nuernberg: { from: 1946, to: 1995, mascot: "Eagles", colors: "Green and white", src: W + "Nurnberg_American_High_School" },
+  wuerzburg: { from: 1954, to: 2009, mascot: "Wolves", colors: "Purple and gold", src: DE }, spangdahlem: { from: 2017, src: DE }, stuttgart: { from: 1979, src: DE },
+  yokohama: { from: 1946, to: 1971, mascot: "Red Devils", src: W + "Nile_C._Kinnick_High_School" }, yokosuka: { from: 1971, mascot: "Red Devils", src: W + "Nile_C._Kinnick_High_School" },
+  "okinawa-camps": { from: 1946, mascot: "Dragons", src: W + "Kubasaki_High_School" }, kadena: { from: 1981, src: W + "Kadena_High_School" },
+  seoul: { from: 1959, to: 2019, mascot: "Falcons", src: W + "Seoul_American_High_School" }, london: { from: 1952, to: 2007, src: W + "London_Central_High_School" },
+};
+export const THIS_YEAR = 2026;
+export type Status = "open" | "closed" | "unknown" | "before";
+export function statusIn(b: Base, year: number): Status {
+  if (year >= THIS_YEAR) return b.closed ? "closed" : "open";
+  const l = life[b.id]; if (!l) return "unknown";
+  return year < l.from ? "before" : l.to && year >= l.to ? "closed" : "open";
+}
+export const shortName = (b: Base) => b.name.replace(/ \(.*/, "");

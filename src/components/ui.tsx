@@ -1,38 +1,46 @@
 "use client";
-import { useState, type ReactNode } from "react";
-import { Link, usePath } from "@/lib/nav";
-import { useApp } from "@/lib/store";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link, useGo, usePath } from "@/lib/nav";
+import { useApp, useLoad } from "@/lib/store";
+import { Icon, type IconName } from "./icons";
+import { Search } from "./Search";
 import { personas, type Persona } from "@/lib/demo";
 import { org, openName, roleName } from "@/lib/config";
 import { allSchools, baseById, bases, regionName } from "@/data/bases";
 import type { Member, Stop } from "@/lib/types";
 
-const links = [["/members", "Members"], ["/scholarships", "Scholarships"], ["/history", "History"], ["/community", "Community"], ["/news", "News"]];
+const links: [string, string, IconName][] = [["/schools", "Schools", "school"], ["/members", "Members", "people"], ["/scholarships", "Scholarships", "award"]];
 export const Mark = ({ s = 28 }: { s?: number }) => (
   <svg width={s} height={s} viewBox="0 0 28 28" aria-hidden="true"><g stroke="var(--violet-ink)" strokeWidth="1.6" strokeLinecap="round"><path d="M14 14 11 27" fill="none" />{[-150, -120, -90, -60, -30, 0, 180].map((a) => { const r = (a * Math.PI) / 180; return <path key={a} d={`M14 13 L${(14 + 9 * Math.cos(r)).toFixed(1)} ${(13 + 9 * Math.sin(r)).toFixed(1)}`} />; })}</g>
     {[-150, -120, -90, -60, -30, 0, 180].map((a) => { const r = (a * Math.PI) / 180; return <circle key={a} cx={(14 + 10 * Math.cos(r)).toFixed(1)} cy={(13 + 10 * Math.sin(r)).toFixed(1)} r="2.2" fill="var(--sun)" stroke="var(--violet-ink)" strokeWidth=".8" />; })}</svg>);
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { api, me, persona, become } = useApp(), path = usePath(), [open, setOpen] = useState(false);
+  const { api, me, persona, become, refresh } = useApp(), path = usePath(), go = useGo(), [open, setOpen] = useState<"" | "menu" | "me">(""), top = useRef<HTMLElement>(null);
+  const [conns] = useLoad(async (a) => (await a.me() ? a.connections() : []), []), waiting = conns.filter((c) => c.state === "pending" && !c.outgoing).length;
+  useEffect(() => setOpen(""), [path]);
+  useEffect(() => { const out = (e: PointerEvent) => { if (!top.current?.contains(e.target as Node)) setOpen(""); }, esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(""); }; addEventListener("pointerdown", out); addEventListener("keydown", esc); return () => { removeEventListener("pointerdown", out); removeEventListener("keydown", esc); }; }, []);
+  const cur = (h: string) => (h === "/" ? path === "/" : path.startsWith(h)) ? "page" as const : undefined;
+  const mine = <>{([["card", "My card"], ["inbox", waiting ? `Messages (${waiting} new)` : "Messages"], ["verify", me?.verified === "verified" ? "Verified" : "Get verified"]] as const).map(([k, t]) => <Link key={k} href={"/account/" + k}>{t}</Link>)}{me?.moderator && <Link href="/moderate">Review queue</Link>}<button onClick={async () => { await api.signOut(); setOpen(""); await refresh(); go("/"); }}>Sign out</button></>;
   return <>
-    {api.demo && <div className="demo"><div className="wrap"><label htmlFor="persona">Preview with invented members. See the site as</label>
+    {api.demo && <div className="demo"><div className="wrap"><label htmlFor="persona">Preview, invented members. View as</label>
       <select id="persona" value={persona} onChange={(e) => become(e.target.value as Persona)}>{Object.entries(personas).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div></div>}
-    <header className="top"><div className="wrap">
+    <header className="top" ref={top}><div className="wrap">
       <Link href="/" className="brand"><Mark />{org.short}</Link>
-      <button className="btn tiny menu" aria-expanded={open} onClick={() => setOpen(!open)}>Menu</button>
-      <nav className={open ? "open" : ""} aria-label="Main" onClick={() => setOpen(false)}>
-        {links.map(([h, t]) => <Link key={h} href={h} aria-current={path.startsWith(h) ? "page" : undefined}>{t}</Link>)}
-        {me?.moderator && <Link href="/moderate" aria-current={path.startsWith("/moderate") ? "page" : undefined}>Review queue</Link>}
-        {!me && <Link href="/signin" className="phone">Sign in</Link>}
-      </nav>
-      {me ? <Link href="/account" className="btn tiny acct">{me.full_name.split(" ")[0]}<span>’s account</span></Link> : <span className="row join"><Link href="/signin" className="btn tiny">Sign in</Link><Link href="/join" className="btn tiny main">Join</Link></span>}
+      <nav aria-label="Main">{links.map(([h, t]) => <Link key={h} href={h} aria-current={cur(h)}>{t}</Link>)}</nav>
+      <Search />
+      <div className="acts">{!me && <Link href="/join" className="btn tiny main">Join</Link>}
+        <button className={"ico" + (cur("/account") ? " on" : "")} aria-label={me ? "My profile" + (waiting ? `, ${waiting} new` : "") : "Sign in"} aria-expanded={me ? open === "me" : undefined} onClick={() => (me ? setOpen(open === "me" ? "" : "me") : go("/signin"))}><Icon n="user" />{!!waiting && <i>{waiting}</i>}</button>
+        <button className="ico burger" aria-label="Menu" aria-expanded={open === "menu"} onClick={() => setOpen(open === "menu" ? "" : "menu")}><Icon n={open === "menu" ? "close" : "menu"} /></button></div>
+      {open === "me" && me && <div className="drop"><strong>{me.full_name}</strong>{mine}</div>}
+      {open === "menu" && <div className="drop"><Link href="/scholarships/report">Report a scholarship form</Link>{me?.moderator && <Link href="/moderate">Review queue</Link>}<Link href="/safety">Privacy and safety</Link><a href="https://jst.doded.mil/dodea">Get your DoDEA transcript</a>{!me && <><Link href="/signin">Sign in</Link><Link href="/join">Join</Link></>}</div>}
     </div></header>
     <main>{children}</main>
     <footer className="foot"><div className="wrap cols">
-      <div><h3>{org.long}</h3><p className="small">An independent group run by alumni. Not part of, endorsed by or paid for by DoDEA (also called DoWEA), the Department of Defense or any military service.</p></div>
+      <div><h3>{org.long}</h3><p className="small">Run by alumni. Not part of, endorsed by or paid for by DoDEA (also called DoWEA), the Department of Defense or any military service.</p></div>
       <ul>{links.map(([h, t]) => <li key={h}><Link href={h}>{t}</Link></li>)}</ul>
-      <ul><li><Link href="/join">Join</Link></li><li><Link href="/safety">Privacy and safety</Link></li><li><a href="https://jst.doded.mil/dodea">Get your DoDEA transcript</a></li><li><a href="https://aoshs.org/">American Overseas Schools Historical Society</a></li></ul>
-    </div></footer></>;
+      <ul><li><Link href="/scholarships/report">Report a scholarship form</Link></li><li><Link href="/safety">Privacy and safety</Link></li><li><a href="https://jst.doded.mil/dodea">Get your DoDEA transcript</a></li></ul>
+    </div></footer>
+    <nav className="tabs" aria-label="Sections">{([["/", "Home", "home"], ...links] as [string, string, IconName][]).map(([h, t, i]) => <Link key={h} href={h} aria-current={cur(h)}><Icon n={i} />{t}</Link>)}</nav></>;
 }
 
 export function Face({ m, big }: { m: Pick<Member, "full_name" | "photo_url">; big?: boolean }) {
@@ -62,8 +70,8 @@ export function BaseOptions() {
 export function Gate({ what }: { what: string }) {
   const { me } = useApp();
   return <div className="wash" style={{ padding: "28px 24px" }}><h3>{what} is for verified members</h3>
-    <p>{me ? me.verified === "pending" ? "Your documents are being reviewed. You'll get in as soon as that's done." : "Verify your DoDEA connection to get in." : "It includes places people have lived, so we check that everyone here went to, or works for, a DoDEA school."}</p>
-    {me?.verified !== "pending" && <Link className="btn main" href={me ? "/account" : "/join"}>{me ? "Verify my account" : "Join"}</Link>}</div>;
+    <p>{me ? me.verified === "pending" ? "Your documents are being reviewed. You'll get in as soon as that's done." : "Verify your DoDEA connection to get in." : "Everyone inside went to a DoDEA school or works at one."}</p>
+    {me?.verified !== "pending" && <Link className="btn main" href={me ? "/account/verify" : "/join"}>{me ? "Verify my account" : "Join"}</Link>}</div>;
 }
 export const day = (d: string) => { const [y, m, x] = d.slice(0, 10).split("-").map(Number); return new Date(y, m - 1, x).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); };
 export const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };

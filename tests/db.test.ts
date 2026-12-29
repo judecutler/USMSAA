@@ -18,7 +18,7 @@ before(async () => {
   await db.exec(`create role anon; create role authenticated; create schema auth; grant usage on schema auth to anon, authenticated;
     create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;`);
-  await db.exec(sql("migrations/0001_init.sql")); await db.exec(sql("seed.sql"));
+  await db.exec(sql("migrations/0001_init.sql")); await db.exec(sql("migrations/0003_overrides_levels.sql")); await db.exec(sql("seed.sql"));
   const add = (u: string, m: object) => db.query("insert into auth.users values ($1, $2)", [u, JSON.stringify(m)]);
   await add(ANA, { full_name: "Ana Alum", role: "alum", adult_on: "1998-01-01" }); await add(BEN, { full_name: "Ben Brat", role: "alum", adult_on: "2001-01-01" });
   await add(KID, { full_name: "Kid Student", role: "student", adult_on: "2029-01-01" }); await add(NEW, { full_name: "New Person" }); await add(MOD, { full_name: "Mod", adult_on: "1990-01-01" }); await add(SPY, { full_name: "Spy", adult_on: "1990-01-01" });
@@ -77,3 +77,23 @@ test("boards need verification, history is public, and posts wait for a moderato
 });
 test("areas with fewer than five members are not reported", async () => { assert.equal((await as(null, "select * from area_counts")).length, 0); });
 test("codes are out of reach of members", async () => { for (const t of ["email_codes", "used_school_emails"]) await assert.rejects(as(ANA, "select * from " + t), /permission denied/); });
+
+test("override codes: moderators make them, they work once, and wrong ones are counted", async () => {
+  await assert.rejects(as(BEN, "select make_override('let me in')"), /moderators only/); await assert.rejects(as(SPY, "select use_override($1,'x')", [SPY]), /permission denied/);
+  const code = (await as<{ c: string }>(MOD, "select make_override('Spy, saw the yearbook') c"))[0].c; assert.match(code, /^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/);
+  const go = async (u: string, c: string) => (await as<{ r: boolean }>(u, "select redeem_override($1) r", [c]))[0].r, st = async (u: string) => (await db.query<{ verified: string; verified_by: string; d: string | null }>("select verified, verified_by, adult_on::text d from profiles where id=$1", [u])).rows[0];
+  assert.equal(await go(SPY, "0000-0000-0000"), false); assert.equal((await st(SPY)).verified, "unverified");
+  assert.equal(await go(SPY, code.toLowerCase().replace(/-/g, " ")), true); assert.deepEqual(await st(SPY), { verified: "verified", verified_by: "override", d: "1990-01-01" });
+  assert.equal(await go(NEW, code), false); await as(SPY, "update profiles set verified_by='diploma', adult_on='1980-01-01' where id=auth.uid()"); assert.deepEqual(await st(SPY), { verified: "verified", verified_by: "override", d: "1990-01-01" });
+  await db.query("delete from override_tries"); for (let i = 0; i < 10; i++) await go(NEW, "bad" + i); await assert.rejects(go(NEW, "bad"), /Too many/);
+  assert.ok(!JSON.stringify(await as(MOD, "select * from override_codes")).includes(code)); assert.equal((await as(BEN, "select * from override_codes")).length, 0);
+});
+test("an override can reopen a mistyped birth month, but never the age rules", async () => {
+  await db.query("update profiles set verified='unverified' where id=$1", [KID]); const code = (await as<{ c: string }>(MOD, "select make_override('Typed 2010 for 2001', true) c"))[0].c; await as(KID, "select redeem_override($1)", [code]);
+  await assert.rejects(as(KID, "update profiles set adult_on = current_date + 365*7 where id=auth.uid()"), /thirteen/);
+  await as(KID, "update profiles set adult_on='2019-01-01' where id=auth.uid()"); await as(KID, "update profiles set adult_on='2000-01-01' where id=auth.uid()"); assert.equal((await db.query<{ d: string }>("select adult_on::text d from profiles where id=$1", [KID])).rows[0].d, "2019-01-01");
+});
+test("a code on the join form verifies at sign-up, and a bad one doesn't stop anyone joining", async () => {
+  const code = (await as<{ c: string }>(MOD, "select make_override('Join form') c"))[0].c;
+  for (const [n, o, want] of [[7, code, "verified"], [8, "nonsense", "unverified"]] as const) { await db.query("insert into auth.users values ($1,$2)", [id(n), JSON.stringify({ full_name: "J " + n, adult_on: "1990-01-01", override: o })]); assert.equal((await db.query<{ verified: string }>("select verified from profiles where id=$1", [id(n)])).rows[0].verified, want); }
+});

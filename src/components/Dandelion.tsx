@@ -22,7 +22,7 @@ export function Dandelion() {
     <path d={`M${CX} ${CY}C${CX + 6} 370 ${CX - 34} 440 ${CX - 22} 520`} stroke="#8fc7a4" strokeWidth="7" fill="none" />
     <circle cx={CX} cy={CY} r="15" fill="#ffcb1f" />
     {seeds.filter((s) => !s.loose).map((s) => <path key={s.b.id} d={`M${CX} ${CY}L${f(s.x - 27 * Math.cos(s.a))} ${f(s.y - 27 * Math.sin(s.a))}`} stroke="#6d45ab" strokeWidth="1" />)}
-    {seeds.map((s) => <g key={s.b.id} className={s.loose ? "drift" : ""} style={s.loose ? { animationDelay: -(s.k * 1.7) + "s" } : undefined} onPointerEnter={() => setOn(s.b.id)} onClick={() => go("/history/" + s.b.id)}>
+    {seeds.map((s) => <g key={s.b.id} className={s.loose ? "drift" : ""} style={s.loose ? { animationDelay: -(s.k * 1.7) + "s" } : undefined} onPointerEnter={() => setOn(s.b.id)} onClick={() => go("/schools/" + s.b.id)}>
       <circle cx={f(s.x)} cy={f(s.y)} r="17" fill="transparent" /><Seed {...s} on={s.b.id === on} closed={s.b.closed} /></g>)}
   </svg><figcaption><strong>{cur.b.name}</strong>, {cur.b.place}{cur.b.closed ? ". School closed." : `. ${cur.b.schools.length} school${cur.b.schools.length > 1 ? "s" : ""}.`}</figcaption></figure>;
 }

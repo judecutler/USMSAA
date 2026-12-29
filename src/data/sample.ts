@@ -25,7 +25,7 @@ export const members: Member[] = [
 /** Made-up counts so the map has something to draw. Real ones come from the area_counts view. */
 export const sampleAreas: Record<string, number> = { VA: 214, TX: 188, CA: 143, FL: 131, NC: 126, GA: 97, WA: 92, CO: 81, MD: 78, TN: 47, SC: 44, NY: 43, PA: 41, AZ: 39, OH: 36, KY: 31, IL: 30, AL: 28, OK: 26, HI: 34, NV: 19, MO: 18, UT: 17, OR: 16, MI: 15, MA: 14, KS: 13, LA: 12, IN: 12, NJ: 12, NM: 10, MN: 9, WI: 9, AK: 14, NE: 8, ID: 6, DEU: 88, GB: 27, IT: 14, ES: 9, BE: 7, NL: 6, FR: 5, JP: 52, "OK-JP": 31, KR: 26, GU: 23, PH: 8 };
 export const samplePosts: Post[] = [
-  { id: "p1", kind: "memory", base: "heidelberg", title: "The last walk through the building", body: "They let us take our lockers' number plates. Mine is 1147. If you have 1148, that was my best friend's and I would like to know where it went.", year: 2012, state: "approved" },
+  { id: "p1", kind: "memory", base: "heidelberg", title: "The last walk through the building", body: "They let us take our lockers' number plates. Mine is 1147. If you have 1148, that was my best friend's and I would like to know where it went.", year: 2013, state: "approved" },
   { id: "p2", kind: "reunion", base: "seoul", title: "Yongsan reunion, summer 2027", body: "Looking at a weekend in Northern Virginia since half of us ended up there anyway. Reply if you can help plan.", year: 2027, state: "approved" },
   { id: "p3", kind: "memory", base: "sasebo", title: "Eight hours to an away game", body: "Overnight bus, Perry gym floor, two games, eight hours home. Still the best weekends of my life.", state: "approved" },
 ];
