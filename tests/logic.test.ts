@@ -53,7 +53,7 @@ test("every base mentioned in the content exists, and open school counts match",
 
 test("one search finds people, schools, scholarships, histories and news, ignoring accents", async () => {
   const ix = async (p: "visitor" | "alum") => { const a = demoApi(p); return index({ members: await a.members(), posts: await a.posts(), news, scholarships }); }, out = await ix("visitor"), alum = await ix("alum"), g = (r: typeof out, q: string) => find(r, q).map((h) => h.group + ":" + h.title);
-  assert.equal(g(out, "tomas")[0], "Members:Tomás Herrera"); assert.ok(g(out, "nurnberg").includes("Schools:Nürnberg")); assert.ok(g(out, "kinnick 2009").includes("Members:Danielle Okafor")); assert.ok(g(out, "GE-Reagan")[0].startsWith("Scholarships")); assert.ok(g(out, "christmas drop")[0].startsWith("News")); assert.ok(g(out, "typhoon")[0].startsWith("Histories"));
+  assert.equal(g(out, "tomas")[0], "Members:Tomás Herrera"); assert.ok(g(out, "nurnberg").includes("Schools:Nürnberg")); assert.ok(g(out, "king 2009").includes("Members:Danielle Okafor")); assert.ok(g(out, "GE-Reagan")[0].startsWith("Scholarships")); assert.ok(g(out, "christmas drop")[0].startsWith("News")); assert.ok(g(out, "typhoon")[0].startsWith("Histories"));
   assert.ok(!g(out, "whitfield").length && g(alum, "whitfield").length); assert.ok(!g(out, "reunion").length && g(alum, "reunion").length);
 });
 test("news is matched to the schools it names", () => {

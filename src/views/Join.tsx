@@ -27,7 +27,7 @@ export function Join() {
         {f.role !== "educator" && <div className="field"><label htmlFor="j-class">Class year</label><input id="j-class" inputMode="numeric" pattern="(19|20)[0-9]{2}" value={f.class_year} onChange={on("class_year")} /><p className="hint">Even if you graduated somewhere else.</p></div>}</div>
       <details className="field"><summary>I have a code from a moderator</summary><label htmlFor="j-override">Code</label><input id="j-override" autoComplete="off" autoCapitalize="characters" placeholder="XXXX-XXXX-XXXX" value={f.override} onChange={on("override")} /></details>
       {note}<button className="btn main" disabled={busy}>Create account</button></form></div>
-    <aside><div className="wash" style={{ padding: 24 }}><h2 style={{ fontSize: 24 }}>Or start with LinkedIn</h2><p>Brings in your name, photo and email. You can add your jobs from a LinkedIn file afterwards.</p><button className="btn" onClick={() => act(() => api.linkedIn())}>Continue with LinkedIn</button></div>
+    <aside><div className="wash" style={{ padding: 24 }}><h2 style={{ fontSize: 24 }}>Or start with LinkedIn</h2><p>Brings in your name, photo and email. You can add your jobs from a LinkedIn file afterwards.</p><button className="btn" onClick={() => act(() => api.oauth("linkedin_oidc"))}>Continue with LinkedIn</button></div>
       <p style={{ marginTop: 24 }}>Already a member? <Link href="/signin">Sign in</Link></p></aside></div>;
 }
 export function SignIn() {
@@ -35,5 +35,5 @@ export function SignIn() {
   useEffect(() => { if (me) go(me.verified === "verified" ? "/account/card" : "/account"); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [me]);
   return <div className="wrap page" style={{ maxWidth: 560 }}><h1>Sign in</h1><form onSubmit={(e) => { e.preventDefault(); act(async () => ((await api.signIn(email.trim())) === "check-email" ? "Check your email for a sign-in link." : undefined)); }}>
     <div className="field"><label htmlFor="s-email">Email</label><input id="s-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>{note}
-    <div className="row"><button className="btn main" disabled={busy}>Email me a link</button><button type="button" className="btn" onClick={() => act(() => api.linkedIn())}>Use LinkedIn</button></div></form><p style={{ marginTop: 24 }}>New here? <Link href="/join">Join</Link></p></div>;
+    <div className="row"><button className="btn main" disabled={busy}>Email me a link</button><button type="button" className="btn" onClick={() => act(() => api.oauth("linkedin_oidc"))}>Use LinkedIn</button></div></form><p style={{ marginTop: 24 }}>New here? <Link href="/join">Join</Link></p></div>;
 }

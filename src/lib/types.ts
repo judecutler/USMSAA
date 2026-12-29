@@ -1,3 +1,4 @@
+import type { Result, StoredResult } from "./archive-types";
 export type Role = "alum" | "student" | "educator";
 export type OpenTo = "mentoring" | "speaking" | "hiring" | "shadowing";
 export type Stop = { base: string; from?: number; to?: number };
@@ -20,18 +21,36 @@ export type Scholarship = { id: string; name: string; url: string; amount?: stri
 export type Problem = "no_apo" | "states_only" | "zip" | "phone" | "other";
 export type Report = { id: string; name: string; url: string; problem: Problem; detail?: string | null; found_by: string; state: "new" | "confirmed" | "contacted" | "fixed" | "dismissed"; created_at: string };
 export type Post = { id: string; kind: "victory" | "memory" | "reunion" | "history"; base: string; title: string; body: string; year?: number | null; source_url?: string | null; state: "pending" | "approved" | "rejected" };
-export type News = { url: string; title: string; source: string; published: string };
+export type News = { url: string; title: string; source: string; published: string; image?: string | null };
 export type VerifyMethod = "dodea_email" | "transcript" | "diploma" | "schoolinks" | "vouch" | "other";
-export type QueueItem = { id: string; type: "verification" | "post" | "report" | "flag"; title: string; detail: string; link?: string };
-export type JoinInput = { email: string; full_name: string; role: Role; birth: string; school?: string; class_year?: number; override?: string };
+export type QueueItem = { id: string; type: "verification" | "post" | "report" | "flag" | "result" | "claim" | "fix"; title: string; detail: string; link?: string };
+/** The only questions asked before someone has an account. */
+export type Basics = { full_name: string; role: Role; birth: string; school?: string; class_year?: number; override?: string };
+
+// How a member wants to be reached. The site is the record; the conversation happens where they already look.
+export type Channel = "email" | "sms" | "site";
+export type Contact = { via: Channel; phone: string | null; phone_ok: boolean; linkedin_ok: boolean };
+/** One true thing two people have in common. This is what makes a message from here warmer than a cold email. */
+export type Tie = { kind: "overlap" | "school" | "base" | "team" | "topic" | "area" | "region"; text: string; weight: number };
+
+export type Voucher = { slug: string; full_name: string; school: string | null; class_year: number | null };
+export type Vouch = { id: string; state: "asked" | "yes" | "no"; outgoing: boolean; name: string; slug: string | null; school: string | null; class_year: number | null; note: string };
+
+// Member corrections. Several people saying the same thing changes the value; everything is logged and can be undone.
+export type FixKind = "scholarship" | "result";
+export type Fix = { kind: FixKind; id: string; field: string; value: string; votes: number; need: number; mine: boolean; state: "open" | "applied" | "review" | "rejected"; bot: "agrees" | "disagrees" | "unsure" | null };
+export type Change = { id: string; kind: FixKind; target: string; label: string; field: string; before: string | null; after: string | null; by: "members" | "bot" | "moderator"; votes: number; at: string; undone: boolean };
 
 /** Every screen talks to this and nothing else. lib/demo.ts and lib/live.ts are the two implementations. */
 export interface Api {
   demo: boolean;
   me(): Promise<Me | null>;
-  join(i: JoinInput): Promise<"signed-in" | "check-email">;
-  signIn(email: string): Promise<"signed-in" | "check-email">;
-  linkedIn(): Promise<void>;
+  /** One door for new and returning people: send a 6-digit code to this address. */
+  start(email: string): Promise<void>;
+  /** Checks the code and signs in. "new" means basics() still has to be answered. */
+  finish(email: string, code: string): Promise<"new" | "back">;
+  oauth(provider: "linkedin_oidc" | "google"): Promise<void>;
+  basics(b: Basics): Promise<void>;
   signOut(): Promise<void>;
   save(p: Partial<Me>): Promise<void>;
   members(): Promise<Member[]>;
@@ -56,4 +75,23 @@ export interface Api {
   flag(slug: string, reason: string): Promise<void>;
   queue(): Promise<QueueItem[]>;
   decide(item: QueueItem, ok: boolean): Promise<void>;
+
+  // features/vouch
+  findVouchers(q: string): Promise<Voucher[]>;
+  askVouch(slug: string, note: string): Promise<void>;
+  vouches(): Promise<Vouch[]>;
+  answerVouch(id: string, yes: boolean): Promise<void>;
+  // features/contact
+  contact(): Promise<Contact>;
+  setContact(c: Partial<Contact>): Promise<void>;
+  // features/archive
+  results(): Promise<StoredResult[]>;
+  addResults(rows: Omit<Result, "id">[], file?: File): Promise<{ added: number; review: number; problems: string[] }>;
+  claim(resultId: string): Promise<"yours" | "review">;
+  unclaim(resultId: string): Promise<void>;
+  // features/fixes
+  fixes(): Promise<Fix[]>;
+  suggest(kind: FixKind, id: string, field: string, value: string, source?: string): Promise<Fix>;
+  changes(): Promise<Change[]>;
+  undoChange(id: string): Promise<void>;
 }

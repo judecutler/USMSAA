@@ -17,7 +17,7 @@ export function Moderate() {
   if (!me?.moderator) return <div className="wrap page"><h1>Moderators only</h1></div>;
   return <div className="wrap page"><h1>Review queue</h1><p className="lead">{loaded ? q.length ? `${q.length} waiting` : "All clear. Nothing is waiting." : "Loading"}</p><MakeCode /><div className="table">{q.map((x) => <Item key={x.id} x={x} />)}</div>{api.demo && <p className="sample">Sample submissions.</p>}</div>;
 }
-const labels: Record<QueueItem["type"], [string, string, string]> = { verification: ["Verification", "Approve", "Decline"], post: ["Post", "Publish", "Reject"], report: ["Scholarship form", "Confirm", "Dismiss"], flag: ["Profile report", "Handled", "Dismiss"] };
+const labels: Record<QueueItem["type"], [string, string, string]> = { verification: ["Verification", "Approve", "Decline"], post: ["Post", "Publish", "Reject"], report: ["Scholarship form", "Confirm", "Dismiss"], flag: ["Profile report", "Handled", "Dismiss"], result: ["Archive result", "Add it", "Reject"], claim: ["Claimed win", "It’s theirs", "Not theirs"], fix: ["Correction", "Apply it", "Keep as is"] };
 function Item({ x }: { x: QueueItem }) {
   const { api } = useApp(), { act, busy, note } = useAct(), [t, yes, no] = labels[x.type];
   return <article><div className="small">{t}</div><h3 style={{ margin: "2px 0 4px" }}>{x.title}</h3><p>{x.detail}</p>{x.link && <p><a href={x.link} target="_blank" rel="noopener noreferrer">{x.type === "verification" ? "Open the file" : "Open the link"}</a></p>}{note}<div className="row"><button className="btn tiny main" disabled={busy} onClick={() => act(() => api.decide(x, true))}>{yes}</button><button className="btn tiny" disabled={busy} onClick={() => act(() => api.decide(x, false))}>{no}</button></div></article>;

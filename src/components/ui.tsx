@@ -61,7 +61,7 @@ export function MemberCard({ m }: { m: Member }) {
     <Trail stops={m.stops} /></Link>;
 }
 export function SchoolInput({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
-  return <><input id={id} list="schools" autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} placeholder="Start typing, for example Kinnick" />
+  return <><input id={id} list="schools" autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} placeholder="Start typing, for example E.J. King" />
     <datalist id="schools">{allSchools.filter((s) => /High|School/.test(s.school)).map((s) => <option key={s.base + s.school} value={s.school.replace(/ \(now.*/, "")}>{baseById(s.base)!.name}</option>)}</datalist></>;
 }
 export function BaseOptions() {

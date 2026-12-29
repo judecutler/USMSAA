@@ -2,6 +2,11 @@
 import { createBrowserClient } from "@supabase/ssr";
 import type { Api, Connection, Me, Member, Post, QueueItem } from "./types";
 import { adultOn } from "./config";
+import type { LiveCtx } from "./features/ctx";
+import { vouchLive } from "./features/vouch.live";
+import { contactLive } from "./features/contact.live";
+import { archiveLive } from "./features/archive.live";
+import { fixesLive } from "./features/fixes.live";
 
 export const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 export function liveApi(): Api {
@@ -13,19 +18,27 @@ export function liveApi(): Api {
     const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     if (!r.ok) throw new Error((await r.json().catch(() => null))?.error ?? "Something went wrong. Try again.");
   };
+  const ctx: LiveCtx = { db, ok, uid, post };
+  const parts = [vouchLive(ctx), contactLive(ctx), archiveLive(ctx), fixesLive(ctx)] as const;
   return {
+    ...parts[0], ...parts[1], ...parts[2], ...parts[3],
     demo: false,
     async me() {
       const { data } = await db.auth.getUser(); if (!data.user) return null;
       const [p, m] = await Promise.all([db.from("profiles").select("*").eq("id", data.user.id).maybeSingle(), db.from("moderators").select("id").eq("id", data.user.id).maybeSingle()]);
       return p.data ? ({ ...p.data, moderator: !!m.data } as Me) : null;
     },
-    async join(i) {
-      ok(await db.auth.signInWithOtp({ email: i.email, options: { emailRedirectTo: back("/account"), data: { full_name: i.full_name, role: i.role, adult_on: adultOn(i.birth), school: i.school, class_year: i.class_year, override: i.override } } }));
-      return "check-email";
+    async start(email) { ok(await db.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: back("/account") } })); },
+    async finish(email, token) {
+      ok(await db.auth.verifyOtp({ email, token: token.trim(), type: "email" }));
+      const p = ok(await db.from("profiles").select("adult_on").eq("id", await uid()).maybeSingle());
+      return p?.adult_on ? "back" : "new";
     },
-    async signIn(email) { ok(await db.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: back("/account") } })); return "check-email"; },
-    async linkedIn() { const { error } = await db.auth.signInWithOAuth({ provider: "linkedin_oidc", options: { redirectTo: back("/account") } }); if (error) throw error; },
+    async oauth(provider) { const { error } = await db.auth.signInWithOAuth({ provider, options: { redirectTo: back("/account") } }); if (error) throw error; },
+    async basics(b) {
+      ok(await db.from("profiles").update({ full_name: b.full_name, role: b.role, adult_on: adultOn(b.birth), school: b.school ?? null, class_year: b.class_year ?? null }).eq("id", await uid()));
+      if (b.override) await db.rpc("redeem_override", { c: b.override }); // a bad code never blocks joining
+    },
     async signOut() { await db.auth.signOut(); },
     async save(p) {
       const { verified: _v, moderator: _m, slug: _s, ...rest } = p;
@@ -62,9 +75,9 @@ export function liveApi(): Api {
     news: async () => ok(await db.from("news").select("*").order("published", { ascending: false }).limit(40)) ?? [],
     async flag(slug, reason) { await uid(); ok(await db.from("flags").insert({ slug, reason })); },
     async queue() {
-      const [v, p, r, f] = await Promise.all([
+      const [v, p, r, f, extra] = await Promise.all([
         db.from("verifications").select("id,method,note,file_path,profiles(full_name,school,class_year)").eq("state", "pending"),
-        db.from("posts").select("*").eq("state", "pending"), db.from("scholarship_reports").select("*").eq("state", "new"), db.from("flags").select("*").eq("done", false)]);
+        db.from("posts").select("*").eq("state", "pending"), db.from("scholarship_reports").select("*").eq("state", "new"), db.from("flags").select("*").eq("done", false), archiveLive.queue(ctx).then(async (a) => [...a, ...(await fixesLive.queue(ctx))])]);
       const vs = await Promise.all((v.data ?? []).map(async (x): Promise<QueueItem> => {
         const who = x.profiles as unknown as { full_name: string; school: string | null; class_year: number | null };
         const link = x.file_path ? (await db.storage.from("verification").createSignedUrl(x.file_path, 300)).data?.signedUrl : undefined;
@@ -72,7 +85,7 @@ export function liveApi(): Api {
       }));
       return [...vs, ...(p.data ?? []).map((x) => ({ id: x.id, type: "post" as const, title: `${x.kind}: ${x.title}`, detail: x.body, link: x.source_url ?? undefined })),
         ...(r.data ?? []).map((x) => ({ id: x.id, type: "report" as const, title: x.name, detail: `${x.problem}. ${x.detail ?? ""}`, link: x.url })),
-        ...(f.data ?? []).map((x) => ({ id: x.id, type: "flag" as const, title: "Profile reported: " + x.slug, detail: x.reason }))];
+        ...(f.data ?? []).map((x) => ({ id: x.id, type: "flag" as const, title: "Profile reported: " + x.slug, detail: x.reason })), ...extra];
     },
     async decide(q, yes) {
       if (q.type === "verification") {
@@ -80,7 +93,9 @@ export function liveApi(): Api {
         if (path) ok(await db.storage.from("verification").remove([path]));
       } else if (q.type === "post") ok(await db.from("posts").update({ state: yes ? "approved" : "rejected" }).eq("id", q.id));
       else if (q.type === "report") ok(await db.from("scholarship_reports").update({ state: yes ? "confirmed" : "dismissed" }).eq("id", q.id));
-      else ok(await db.from("flags").update({ done: true }).eq("id", q.id));
+      else if (q.type === "flag") ok(await db.from("flags").update({ done: true }).eq("id", q.id));
+      else if (q.type === "fix") await fixesLive.decide(ctx, q, yes);
+      else await archiveLive.decide(ctx, q, yes);
     },
   };
 }
