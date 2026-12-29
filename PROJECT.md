@@ -49,6 +49,15 @@ Three kinds of recognition are possible:
 2. **A partnership.** The same page says DoWEA partners with the American Overseas Schools Historical Society, a nonprofit that preserves school memorabilia. It also works with alumni groups, so it is worth contacting early.
 3. **Permission to operate on a base,** for reunions or school visits. [32 CFR 212](https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-M/part-212) asks for written approval, bylaws, insurance, a non-discrimination policy and a disclaimer on anything carrying the group’s name.
 
+### The plan: join forces with AOSHS
+
+AOSHS is a nonprofit and already DoWEA's partner. A partner isn't the same as an endorsement, but it is the closest relationship available to a group like ours.
+
+- **The offer:** a free redesign of their site, kept in the `aoshs` folder. It is marked as a proposal and uses none of their photos or their seal.
+- **What each side gets:** AOSHS gets a modern site and a way to reach younger alumni. We get their yearbooks and histories on our school pages.
+- **What already works:** all 186 of our school pages link to their AOSHS yearbooks, and 817 AOSHS listings can be searched in one place.
+- **If they say yes:** the alumni network could move to an address such as `alumni.aoshs.org`. AOSHS would then need to agree who runs it, who moderates, and who is responsible for members' data and minors' safety.
+
 ### Which rules apply
 
 | Rule | Does it apply? | Where the site stands |
@@ -68,13 +77,13 @@ A listing or partnership changes little. Becoming a government-run site would ch
 
 | Path | What users would notice |
 | --- | --- |
-| Listing | A more prominent disclaimer. NASA’s logo may have to go too. |
+| Listing | A more prominent disclaimer. |
 | Partnership | The same, plus possible limits on current students. DoWEA may ask for parent permission, or for students to join only after graduating. |
 | Government-run | A government login, tighter limits on messaging, and member data treated as federal records. Private profiles and quick sign-up would be hard to keep. |
 
 Two changes matter most:
 
-- **Logos.** The [Army](https://www.army.mil/atlp) says it doesn’t approve its marks for outside groups, including on nonprofit websites. The [Navy](https://www.navy.mil/TRADEMARKS/Trademark-License/) won’t license uses that suggest it endorses a group. So the homepage shows none of the services. NASA’s logo is also legally protected, and the universities, NBA, Coca-Cola Scholars and Boys & Girls Clubs each control theirs.
+- **Logos.** The [Army](https://www.army.mil/atlp) says it doesn’t approve its marks for outside groups, including on nonprofit websites. The [Navy](https://www.navy.mil/TRADEMARKS/Trademark-License/) won’t license uses that suggest it endorses a group. So the homepage shows none of the services. The universities, NBA, Coca-Cola Scholars and Boys & Girls Clubs each control theirs.
 - **Current students.** Contact between adults and minors is what a school system will look at hardest. If DoWEA objects, the simplest answer is to keep scholarships open to everyone and hold messaging until age 18.
 
 ## How it’s built
@@ -99,7 +108,7 @@ The site is built and tested in preview. It has not gone live, and no real perso
 **Before launch**
 
 - [ ] Set up the services above and send one real email and one real text
-- [ ] Get permission for each logo on the homepage, starting with NASA, and confirm an alum is connected to each
+- [ ] Get permission for each logo on the homepage and confirm an alum is connected to each
 - [ ] Choose at least two moderators
 - [ ] Have someone test the site with a screen reader
 - [ ] Check a sample of archive results against their sources
@@ -108,8 +117,9 @@ The site is built and tested in preview. It has not gone live, and no real perso
 
 **Before contacting DoWEA**
 
-- [ ] Form a legal entity with bylaws, ideally a nonprofit
-- [ ] Contact EJ King MHS and the American Overseas Schools Historical Society
+- [ ] Settle the legal home: part of AOSHS, or a nonprofit of our own
+- [ ] Show AOSHS the redesign and agree on a partnership in writing
+- [ ] Contact EJ King MHS
 - [ ] Ask DoWEA for a listing first, not an endorsement
 
 **Still to decide**

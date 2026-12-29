@@ -4,6 +4,7 @@ import { Link, useGo } from "@/lib/nav";
 import { useAct, useApp, useLoad } from "@/lib/store";
 import { Face, classOf, day } from "@/components/ui";
 import { SchoolHonors } from "@/components/Records";
+import { Yearbooks } from "@/components/Yearbooks";
 import { SchoolMap } from "@/components/RegionMap";
 import { areaOf, baseById, bases, life, shortName, THIS_YEAR } from "@/data/bases";
 import { leadSchool, resolvePlace, schoolFromText, schoolsAt, type SchoolRow } from "@/data/schools";
@@ -45,7 +46,7 @@ function SchoolPanel({ school, top, choose }: { school: SchoolRow; top: boolean;
   return <section className="panel" aria-live="polite"><div className="row" style={{ justifyContent: "space-between", alignItems: "end" }}><div><H style={{ margin: 0 }}>{school.name}</H><p style={{ margin: "6px 0 0" }}>{areaOf(b)}{l?.mascot ? `. ${l.mascot}${l.colors ? ", " + l.colors.toLowerCase() : ""}` : ""}</p></div><span className={"tag" + (b.closed ? "" : " on")}>{b.closed ? "Defunct" : "Active"}</span></div>
     {all.length > 1 && <div className="sw" role="group" aria-label={`Schools at ${shortName(b)}`}>{all.map((s) => <button key={s.id} aria-pressed={s.id === school.id} onClick={() => choose(s.id)}>{s.name}</button>)}</div>}
     {l ? <div className="life" role="img" aria-label={`High school here from ${l.from} to ${l.to ?? "now"}`}><i className={l.to ? "off" : ""} style={{ left: pc(l.from) + "%", width: Math.max(1, pc(l.to ?? THIS_YEAR) - pc(l.from)) + "%" }} /><b style={pc(l.from) > 60 ? { right: 100 - pc(l.to ?? THIS_YEAR) + "%" } : { left: pc(l.from) + "%" }}>{l.from} to {l.to ?? "now"}</b><span style={{ left: 0 }}>1946</span><span style={{ right: 0 }}>Today</span></div> : <div style={{ height: 20 }} />}
-    <SchoolHonors school={school.id} />
+    <SchoolHonors school={school.id} /><Yearbooks school={school.id} />
     <div className="cols3"><div><h3>History</h3>{hist.map((p) => <article key={p.id}><h4>{p.title}</h4><p>{p.body}</p>{p.source_url && <a className="small" href={p.source_url}>{/wikipedia/i.test(p.source_url) ? "From Wikipedia" : "Source"}</a>}</article>)}{!hist.length && <p>Not written yet.</p>}<PostForm base={id} /></div>
       <div><h3>Alumni</h3>{stars.map((f) => <article key={f.name}><h4>{f.name}{f.years ? `, ${f.years.replace("Class of", "class of")}` : ""}</h4><p>{f.known}. {f.role}</p><a className="small" href={f.src}>{f.srcName}</a></article>)}
         {here.slice(0, 8).map((m) => { const s = m.stops?.find((x) => x.base === id); return <Link key={m.slug} className="mini" href={"/members/" + m.slug}><Face m={m} /><span><b>{m.full_name}</b><small>{s ? `Here ${s.from ?? ""}${s.to ? "–" + s.to : ""}` : classOf(m)}</small></span></Link>; })}

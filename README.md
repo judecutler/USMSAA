@@ -48,6 +48,10 @@ If the normal checks keep turning a real alum away, a moderator opens the review
 
 `npm run build:map` rebuilds the map outlines.
 
+## Yearbooks and AOSHS
+
+`aoshs/` holds the redesign proposal for the American Overseas Schools Historical Society, with its own README. `npx tsx scripts/make-yearbooks.ts` matches their school list to ours and writes `src/data/yearbooks.json`.
+
 ## The archive
 
 Every row says where it came from. Names are left out of anything from the last five years, because those people may still be under 18. An adult can claim a win and choose to show their name. Coverage so far is basketball and wrestling for Far East, and track and wrestling for Euros. The empty squares on the archive page show what's missing. Good next sources: the "format, history" stories for other sports on stripes.com, and the 2026 European track finals.
@@ -66,7 +70,7 @@ Every row says where it came from. Names are left out of anything from the last 
 ## Before launch
 
 - [ ] Delete one test account on the live site and check that its files went too.
-- [ ] Get permission for the logos in `public/logos`, or remove them. Start with NASA, whose insignia is protected by law. Make sure an alum really is connected to each one shown. Don't add military service marks back.
+- [ ] Get permission for the logos in `public/logos`, or remove them. Make sure an alum really is connected to each one shown. Don't add military service marks back.
 - [ ] Zoom the map into Sasebo after the first deploy. Street detail comes from OpenFreeMap, which could not be reached while building.
 - [ ] Send one real message by email and one by text, and reply to both.
 - [ ] Put a CAPTCHA or per-visitor limit on signed-out requests to take a name down. Today 100 of them fill the queue for everyone.

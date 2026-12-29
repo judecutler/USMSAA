@@ -1,6 +1,6 @@
 "use client";
 // Colleges, employers and programs, all in one colour. Files in public/logos are shapes only, so the page's own colour paints them.
-const list: [string, string, number][] = [["nasa", "NASA", 1.21], ["ucla", "UCLA", 3.09], ["coca-cola-scholars", "Coca-Cola Scholars Foundation", 1], ["stanford", "Stanford", .65], ["yale", "Yale", 2.31], ["nba", "NBA", 1.73], ["berkeley", "UC Berkeley", 1], ["mit", "MIT", 1.89], ["boys-girls-clubs", "Boys & Girls Clubs of America", 1.65]];
+const list: [string, string, number][] = [["princeton", "Princeton", 0.79], ["ucla", "UCLA", 3.09], ["coca-cola-scholars", "Coca-Cola Scholars Foundation", 1], ["stanford", "Stanford", .65], ["yale", "Yale", 2.31], ["nba", "NBA", 1.73], ["berkeley", "UC Berkeley", 1], ["mit", "MIT", 1.89], ["boys-girls-clubs", "Boys & Girls Clubs of America", 1.65]];
 const inline: Record<string, string> = JSON.parse(process.env.NEXT_PUBLIC_LOGOS || "{}");
 export function Marquee() {
   const row = (hidden: boolean) => <ul aria-hidden={hidden || undefined}>{list.map(([f, name, ratio]) => { const u = `url("${inline[f] ?? `/logos/${f}.png`}")`, h = ratio > 1.8 ? 34 : ratio > 1.5 ? 44 : 66; return <li key={f}><span role="img" aria-label={name} style={{ width: h * ratio, height: h, maskImage: u, WebkitMaskImage: u }} /></li>; })}</ul>;

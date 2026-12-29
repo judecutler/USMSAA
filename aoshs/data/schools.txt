@@ -1,0 +1,856 @@
+#af/er
+31|Asmara American Dependent School|Asmara
+#af/et
+743|Addis Ababa American School|Addis Ababa
+#af/ly
+585|Wheelus ES (encompassing ES #1, #2, and #3)|Tripoli
+589|Wheelus HS
+#af/ma
+595|Ben Guerir School|Ben Guerir
+602|Kénitra ES (formerly Thomas Mack Wilhoite ES)|Kénitra
+603|Kénitra HS (formerly Thomas Mack Wilhoite HS)
+829|Nelson C. Brown American School (formerly Nouasseur American School)|Nouasseur
+599|Rabat ES|Rabat
+600|Sidi Slimane ES|Sidi Slimane
+601|Sidi Yahia ES|Sidi Yahia
+#as/bh
+1042|Bahrain ES|Manama
+8|Bahrain ES/HS (formerly Bahrain International School)
+1041|Bahrain MS/HS
+#as/gu
+777|Andersen ES (formerly Guam North ES)|(all Guam)
+401|Andersen MS
+403|CDR William C. McCool ES/MS (formerly Guam South ES/MS)
+402|Guam HS
+#as/jp
+437|Ashiya Dependent ES/HS|Ashiya
+798|Shirley Lanham ES|Atsugi NAF, Ayase
+438|Beppu Dependent School|Beppu
+439|Bofu ES|Bofu
+449|Crawford Dependent School|Camp Crawford, Hokkaido
+488|Callaway American HS|Camp Drew
+492|Camp Drew Dependent School
+799|Chitose Dependent School (a.k.a. Edward Gavin ES and Kuma Station HS)|Chitose
+440|Chofu ES|Chofu
+442|Chofu HS
+441|Chofu MS
+443|Eta Jima Dependent Schools|Eta Jima
+1047|Fuchinobe ES|Fuchinobe
+444|Fukuoka HS|Fukuoka
+446|Gifu ES|Gifu
+447|Hakata ES|Hakata
+803|Hakata HS
+448|Hofu Dependent School|Hofu
+800|Itazuke Dependents School (formerly Itazuke ES)|Itazuke
+802|Itazuke HS
+890|Iwakuni IS (formerly ES)|Iwakuni
+858|Iwakuni MS
+806|Matthew C. Perry HS
+804|Matthew C. Perry PS (formerly ES)
+805|Matthew C. Perry School
+500|6th Grade Annex|Johnson AB, Sayama
+496|Hilltop School (Johnson ES)
+499|Hospital Annex (5th-6th)
+900|Johnson Dependents School
+495|Johnson ES
+807|Johnson HS
+501|Johnson MS (formerly JHS, Vanguard JHS)
+498|Tyre Park (Johnson ES)
+497|Yukai School (Johnson ES)
+456|Kisarazu School|Kisarazu
+457|Kobe American School|Kobe
+458|Rokko ES
+459|Kokura Dependent School|Kokura
+460|Kyoto American School|Kyoto
+462|Edgren MHS (formerly Misawa HS)|Misawa
+808|John R. Cummings ES
+810|Misawa Dependent School
+893|Misawa HS
+464|Sollars ES (formerly Misawa ES)
+465|Nagoya American Dependent School|Nagoya
+466|Nara ES|Nara
+467|Narimasu ES|Narimasu
+469|Narimasu HS
+468|Narimasu MS
+473|Hamadera ES|Osaka
+471|Itami ES
+472|Osaka American School
+474|Otsu ES|Otsu
+528|John O. Arnn ES|Sagamihara
+1049|Sagamihara ES
+892|Ernest J. King American School (formerly Sasebo Dependents “Dragon” School)|Sasebo
+477|Ernest J. King ES/HS
+891|Ernest J. King MHS (formerly part of E. J. King ES/HS)
+478|Jack N. Darby ES
+476|Sasebo ES (formerly part of E. J. King ES/HS)
+818|Schroeder HS
+479|Camp Haugen ES|Sendai
+480|Camp Matsushima Dependent School
+481|Sendai American School
+482|Tagajo ES
+483|Shiroi ES|Shiroi
+485|Tachikawa Annex School|Tachikawa
+486|Tachikawa ES
+487|Tachikawa MS
+504|Yamato HS
+484|Admiralty Heights ES|Takiyama
+491|Camp Drake MS (formerly JHS)|Tokyo
+493|Green Park ES
+490|Pershing Heights ES
+489|Tokyo American School (aka Meguro School)
+503|Yoyogi Dependents School
+820|Wakkanai Dependents School|Wakkanai
+509|Camp Younghans Dependent School|Yamagata
+511|Camp McGill ES|Yokohama
+821|Negishi Pre-School
+514|Nile C. Kinnick ES (formerly Nasugbu Beach ES)
+512|Nile C. Kinnick HS (’46-’71; formerly Yokohama American High School)
+515|Nile C. Kinnick MS
+516|Richard E. Byrd ES (formerly Negishi Heights ES)
+895|Yokohama American School (currently Nile C. Kinnick HS)
+510|Daniel J. Callaghan ES|Yokosuka
+521|Nile C. Kinnick HS ('71 to present)
+518|The Sullivans ES
+519|The Sullivans MS
+517|Yokosuka MS
+1052|Yokosuka PS
+494|Hamura ES|Yokota
+505|Joan K. Mendel ES (formerly Yokota East ES)
+508|Yokota HS
+507|Yokota MS
+506|Yokota West ES (formerly Yokota ES, Yokota American School)
+527|Zama HS|Zama
+525|Zama MS (JHS)
+937|Zama MS/HS
+520|Ikego ES|Zushi
+529|Awase ES (aka Awase Primary)|Awase
+530|Camp Boone PS|Camp Boone
+533|Kubasaki 9 (Ninth grade school)|Camp Butler
+532|Kubasaki HS (formerly Okinawa University School)
+899|Kubasaki MS (formerly JHS)
+534|Pacific MS (formerly Kubasaki MS, Kubasaki JHS)
+537|Killin ES|Camp Foster
+813|Zukeran (Sukiran) ES
+898|Okinawa American Dependent HS|Camp Hayward
+538|Okinawa University Dept. School
+539|Kinser ES|Camp Kinser
+540|Kinser JHS
+541|Lester MS|Camp Lester
+543|Bechtel ES|Camp McTureous
+554|Mercy ES|Camp Mercy
+545|Amelia Earhart IS|Kadena
+936|Bob Hope ES
+544|Hague ES
+547|Kadena ES
+549|Kadena HS
+548|Kadena MS
+874|Kadena PS
+542|M&K PS
+546|Ralph F. Stearley PS (formerly Bob Hope PS)
+811|Ryukyu MS
+551|Stearley Heights ES
+1054|Machinato Nursery School|Makiminato
+552|Makiminato ES (formerly Machinato ES)
+1050|Makiminato MS
+555|Adams ES|Naha
+556|Eisenhower ES
+897|Naha ES
+557|Naha MS
+875|Port Wheel JHS
+559|Tyler PS
+560|School of Hope (formerly Camp Kue ES)|School of Hope
+#as/jt
+1046|Johnston Island Dependent School|(all Johnston Island)
+#as/ko
+563|Pusan American School|Busan (Pusan)
+571|C. T. Joy ES (formerly Chinhae ES)|Chinhae
+566|Daegu American School (K-12, formerly Taegu ES/HS)|Daegu (Taegu)
+570|Daegu ES
+568|Daegu ES/MS
+567|Daegu HS
+569|Daegu MS/HS
+565|Casey ES|Dongducheon
+572|Osan ES|Osan
+573|Osan MS
+574|Osan MS/HS (formerly Osan HS)
+824|Humphreys American School (formerly ES)|Pyeongtaek
+577|Humphreys Central ES
+849|Humphreys HS (formerly Humphreys MS/HS)
+578|Humphreys MS
+850|Humphreys West ES
+575|Pyongtaek ES
+584|Seoul Dependent School|Seoul
+580|Seoul ES
+935|Seoul Foreign School
+582|Seoul HS
+886|Seoul JHS
+581|Seoul MS
+1044|Yongsan ES
+#as/mh
+591|George Seitz ES|Kwajalein Island
+828|George Seitz School (aka Naval Overseas Dependent School)
+592|Kwajalein HS
+#as/um
+594|George Cannon School (formerly Midway Dependents School)|Midway Island
+#as/pk
+614|Peshawar American School|Peshawar
+#as/ph
+637|Clark Field Dependents School|Clark AFB, Angeles City
+645|Dean Worcester School (formerly Leonard Wood)
+638|Grissom ES (formerly Hill School)
+644|Leonard Wood School, Fort Stottenberg
+640|Lily Hill MS
+641|MacArthur ES
+643|Wagner HS
+642|Wagner MS (formerly JHS)
+648|Wurtsmith Annex II
+647|Wurtsmith Annex School
+646|Wurtsmith Elementary (Main) School
+887|Wurtsmith HS
+834|Wurtsmith Memorial School
+636|The American Post School, Fort Mills|Corregidor
+649|JUSMAG School|Manila
+651|Oliver Hazard Perry School|San Miguel
+652|John Paul Jones School (a.k.a. James V. Forrestal School)|Sangley Point, Cavite City
+653|Binictican ES|Subic Bay, Olongapo City
+889|George Dewey ES (formerly Subic Naval Station School)
+654|George Dewey HS
+650|Kalayaan ES
+888|Subic Naval Station School
+#as/tw
+702|George Washington School (aka Chia Yi ES)|Chia Yi
+698|Claire Chennault School|Pin Tung
+701|Jonathan M. Wainwright ES/HS|Tainan
+700|Tainan American ES
+699|Stephen B. Luce ES/HS (aka Tsoying ES)|Tsoying
+#as/vn
+671|American Community School, Saigon|Saigon
+#eu/at
+842|American Schools in USFA|AUSTRIA COMBINED
+855|Innsbruck ES|Innsbruck
+881|Linz an der Donau ES|Linz
+723|Linz Dependents School
+851|Saalfelden ES|Saalfelden
+3|Salzburg ES|Salzburg
+1051|Salzburg HS
+852|St. Johann ES|St. Johann im Pongau
+4|Vienna Dependent School (originally Vienna Community School)|Vienna
+#eu/be
+10|Brussels ES/HS (formerly Brussels American School)|Brussels
+13|SHAPE ES|Casteau (Mons)
+15|SHAPE HS
+14|SHAPE MS
+11|Florennes ES|Forennes
+12|Kleine Brogel ES|Meeuwen
+#eu/dk
+1043|Copenhagen AS|Copenhagen
+#eu/fr
+93|Bar le Duc ES|Bar-le-Duc
+95|Bayonne ES|Bayonne
+94|Joshua Barney ES|Beaulieu-sur-Mer
+96|Bordeaux ES|Bordeaux
+97|Braconne ES|Braconne
+98|Brienne-le-Château ES|Brienne-le-Château
+99|Bussac ES|Bussac
+100|Captieux ES|Captieux
+101|Chambley ES|Chambley
+102|Châteauroux Deauls ES|Châteauroux
+104|Châteauroux HS (a.k.a. Chad HS)
+106|Chaumont American Family School|Chaumont
+107|Chinon ES|Chinon
+108|Chizé ES|Chizé
+905|Crépey ES|Crépey
+109|Croix Chapeaux ES|Croix Chapeaux
+110|Dreux American Family School|Dreux
+112|Dreux HS (a.k.a. Normandy High)
+114|Ecole Lafayette ES|Ecole Lafayette
+115|Etain ES|Etain
+116|Evreux-Fauville American Family School|Evreux-Fauville
+119|Fontainebleau ES|Fontainebleau
+118|Fontenet ES|Fontenet
+121|Ingrandes ES|Ingrandes
+122|La Baule ES|La Baule
+123|La Chapelle ES|La Chapelle
+904|La Roche sur Yon ES|La Roche sur Yon
+126|La Rochelle ES|La Rochelle
+127|La Rochelle JHS/HS
+124|Laon ES|Laon
+129|Mérignac ES|Mérignac
+130|Metz ES|Metz
+1061|Moulins Dependent School|Moulins-sur-Allier
+131|Orleans ES (aka Maison Fort and Foret d’Orleans ES)|Orléans
+132|Orleans HS
+134|Paris ES (aka Orly Field ES)|Paris
+135|Paris ES, Garches
+137|Paris HS
+139|SHAPE ES, Paris
+140|Périgueux ES|Périgueux
+141|Pessac ES|Pessac
+142|Pessac JHS
+143|Phalsbourg ES|Phaslbourg
+144|Poitiers ES|Poitiers
+145|Poitiers HS
+146|Rochefort ES|Rochefort
+147|Rochefort HS
+148|Sampigny ES|Sampigny
+149|Saumur ES|Saumur
+150|Soulac-sur-Mer ES|Soulac-sur-Mer
+151|St. Jean d'Angely-Fontenet ES|St-Jean-d'Angély
+152|St. Michel PS, Evreux|St-Michel
+153|St. Nazaire ES|St-Nazaire
+1059|Toul ES/JHS|Toul
+156|Toul HS
+158|Toul-Rosières American Family School|Toul-Rosières AB (TRAB)
+160|Touvent ES, near Châteauroux|Touvent
+161|Trois Fontaine ES|Trois-Fontaine
+162|Vassincourt ES|Vassincourt
+163|Verdun ES|Verdun
+164|Verdun HS
+166|Villefranche ES|Villefranche
+167|Vitry le Françoise ES|Vitry-le-Françoise
+#eu/de
+168|Amberg ES|Amberg
+745|Ansbach ES|Ansbach
+859|Ansbach JH/MS
+170|Ansbach MS/HS (formerly HS, aka Katterbach HS)
+171|Katterbach ES
+172|Rainbow ES
+174|Aschaffenburg ES/JHS|Aschaffenburg
+946|Aschaffenburg MS
+175|Augsburg ES|Augsburg
+176|Augsburg HS
+177|Babenhausen ES (aka Aschaffenburg-Babenhausen Community School)|Babenhausen
+179|Bad Aibling ES/HS (formerly ES)|Bad Aibling
+867|Bad Godesberg American School (aka The American School on the Rhine)|Bad Godesberg
+180|Bad Hersfeld ES (originally Hersfeld ES)|Bad Hersfeld
+181|Bad Homburg ES|Bad Homburg
+182|Bad Kissingen ES|Bad Kissingen
+183|Bad Kreuznach ES|Bad Kreuznach
+184|Bad Kreuznach HS
+185|Bad Nauheim ES|Bad Nauheim
+186|Bad Tölz ES/JHS|Bad Tölz
+188|Bad Wildungen American School|Bad Wildungen
+189|Bamberg ES|Bamberg
+190|Bamberg MS/HS
+191|Baumholder MS/HS|Baumholder
+193|Smith ES
+194|Wetzel ES
+195|Bayreuth Dependents School|Bayreuth
+196|Berchtesgaden ES|Berchtesgaden
+198|Berlin ES (formerly Thomas A. Roberts ES)|Berlin
+199|Berlin HS (formerly Thomas A. Roberts HS)
+200|Bindlach ES|Bindlach
+201|Birkenfeld ES|Birkenfeld
+202|Bitburg ES|Bitburg
+204|Bitburg HS
+749|Bitburg MS
+205|Böblingen ES/MS|Böblingen
+206|Bonn ES (formerly The American School on the Rhine)|Bonn
+207|Bonn HS (formerly The American School on the Rhine)
+208|Bremen ES (formerly American ES, Bremen)|Bremen
+209|Bremerhaven ES|Bremerhaven
+210|Bremerhaven HS
+211|Büchel ES|Büchel
+212|Büdingen ES|Büdingen
+213|Büren ES|Büren
+214|Butzbach ES|Butzbach
+948|Chiemsee Dependent School|Chiemsee
+216|Crailsheim ES/JHS|Crailsheim
+218|Dachau ES|Dachau
+925|Darmstadt Career Center|Darmstadt
+219|Darmstadt ES (formerly ES/JH, combined ES/MS in 2006)
+220|Darmstadt MS (formerly JHS)
+384|Hessen Hütte Outdoor Education Center
+870|Deggendorf ES|Deggendorf
+221|Delmenhorst ES|Delmenhorst
+222|Dexheim ES|Dexheim
+871|Dillingen ES|Dillingen
+309|Erding Dependent School|Erding
+223|Erlangen ES|Erlangen
+224|Erlangen HS
+225|Flensburg ES|Flensburg
+226|Atterberry ES (formerly Frankfurt ES #2)|Frankfurt
+227|Elizabethan ES
+232|Frankfurt ES (aka Plattenstrasse ES and Frankfurt ES #1)
+229|Frankfurt HS (formerly The American Community School)
+228|Frankfurt MS (formerly JHS, aka Drake Edwards JHS)
+231|Höchst ES
+233|Freising ES|Freising
+234|Fritzlar Dependent School|Fritzlar
+235|Fulda ES (formerly Fulda Dependent School)|Fulda
+236|Fulda JHS/HS
+237|Fürstenfeldbruck ES|Fürstenfeldbruck
+949|Füssen Dependent School|Füssen
+238|Garmisch ES/MS (formerly Garmisch ES)|Garmisch
+239|Geilenkirchen ES (a.k.a. James Van Dierendonck ES)|Geilenkirchen
+240|Gelnhausen ES|Gelnhausen
+846|DoDDS-Germany Photo Directory|GERMANY COMBINED
+241|Germersheim ES|Germersheim
+753|Giessen ES|Giessen
+752|Giessen HS
+894|Giessen MS (formerly Giessen/"Giesbach" JHS)
+245|Göppingen ES/JHS|Göppingen
+246|Grafenwöhr ES|Grafenwöhr
+247|Grafenwöhr MS
+248|Hahn ES|Hahn
+250|Hahn HS
+249|Hahn JHS
+251|Argonner ES|Hanau
+252|Hanau ES (formerly Hanau Dependent School)
+254|Hanau HS (Hanau MS/HS 2007)
+253|Hanau MS (combined with HS in 2006)
+1060|Pioneer ES (a.k.a. Hanau #2; became part of Hanau ES)
+255|Sportfield ES
+256|Handorf ES|Handorf
+259|Heidelberg HS (formerly JHS/HS)|Heidelberg
+258|Heidelberg MS
+1048|Heidelberg Primary Center
+262|Mark S. Twain ES, (formerly Heidelberg ES/HS and Heidelberg ES #1)
+261|Patrick Henry ES (formerly Heidelberg ES #2)
+263|Heilbronn ES/JHS|Heilbronn
+264|Hemer ES|Hemer
+265|Herborn-Seelbach ES|Herborn-Seelbach
+266|Hessisch Oldendorf ES|Hessisch Oldendorf
+267|Hof ES|Hof
+268|Hohenfels ES|Hohenfels
+269|Hohenfels MS/HS
+760|Idar-Oberstein ES|Idar-Oberstein
+271|Illesheim ES|Illesheim
+272|Ingolstadt ES|Ingolstadt
+926|Ittenhausen ES|Ittenhausen
+273|Jever ES|Jever
+274|Kaiserslautern ES (formerly Kaiserslautern ES #2)|Kaiserslautern
+276|Kaiserslautern HS (formerly Rhine HS)
+275|Kaiserslautern MS (formerly JHS)
+278|Vogelweh ES (formerly Kaiserslautern ES #1)
+279|Kalkar ES|Kalkar
+280|Karlsruhe ES|Karlsruhe
+281|Karlsruhe HS
+282|Kassel ES|Kassel
+283|Kaufbeuren ES|Kaufbeuren
+286|Kempten ES|Kempten
+287|Kerpen ES|Kerpen
+284|Kitzingen ES (formerly ES/JHS)|Kitzingen
+285|Kitzingen IS
+290|Landsberg ES|Landsberg
+291|Landshut ES|Landshut
+292|Landstuhl ES (formerly Landstuhl ES/MS)|Landstuhl
+293|Laupheim ES|Laupheim
+294|Lechfeld Dependents School|Lechfeld
+295|Leipheim ES|Leipheim
+297|Ludwigsburg ES|Ludwigsburg
+298|Ludwigsburg MS
+299|Mainz ES|Mainz
+300|Mannheim ES|Mannheim
+302|Mannheim HS
+301|Mannheim MS
+303|Marburg Dependents School|Marburg
+872|Marheim ES|Marheim
+304|Memmingen ES|Memmingen
+306|Mönchengladbach ES (formerly ES/MS)|Mönchengladbach
+307|Mörs ES (a.k.a. Rheinburg ES)|Mörs
+917|Münchweiler ES|Münchweiler
+934|Munich ES #2, Alabama Kaserne|Munich
+310|Munich ES (formerly Perlacher Forest ES)
+311|Munich HS
+308|Münster ES|Münster
+313|Murnau ES|Murnau
+314|Nellingen ES/JHS|Nellingen
+762|Netzaberg ES|Netzaberg
+316|Netzaberg MS
+763|Neubrücke ES|Neubrücke
+318|Nörvenich ES|Nörvenich
+323|Johann Kalb ES (formerly Nürnberg ES #2)|Nürnberg
+319|Nürnberg ES (formerly Nürnberg ES #1)
+321|Nürnberg HS (formerly Erlangen HS)
+320|Nürnberg MS
+324|Pastorius ES
+947|Degerndorf Dependent School|Nussdorf am Inn
+325|Oberammergau ES|Oberammergau
+326|Oberpfaffenhofen Dependents School|Oberpfaffenhofen
+327|Osterholz ES|Osterholz-Scharmbeck
+329|Osterholz ES/HS
+328|Osterholz HS
+288|Pforzheim ES (a.k.a. Pforzheim-Kieselbronn ES)|Pforzheim
+765|Pirmasens Elementary/Middle School|Pirmasens
+332|Prüm ES|Prüm
+333|Ramstein ES (formerly Ramstein ES-N and ES-S)|Ramstein
+766|Ramstein Family School
+336|Ramstein HS
+334|Ramstein IS
+335|Ramstein MS (formerly JHS)
+341|Regensburg ES|Regensburg
+337|Buchschlag ES (annex)|Rhein Main
+770|Halvorsen ES (formerly Rhein Main ES)
+339|Halvorsen-Tunner ES/MS
+338|IP-Zeppelinheim ES (annex)
+340|Tunner JHS (formerly Rhein Main JHS)
+342|Rülzheim ES|Rülzheim
+343|Schwäbisch Gmünd ES/JHS|Schwäbisch Gmünd
+344|Schwäbisch Hall ES|Schwäbisch Hall
+345|Schweinfurt ES|Schweinfurt
+347|Schweinfurt HS
+346|Schweinfurt MS (formerly JHS)
+348|Sembach ES (formerly ES/MS, Sembach Dependent School)|Sembach
+1057|Sembach MS (formerly JHS)
+350|Sögel ES|Sögel
+351|Sonthofen ES|Sonthofen
+352|Spangdahlem ES (originally Spangdahlem Dependent School)|Spangdahlem
+354|Spangdahlem HS
+353|Spangdahlem MS
+355|Straubing ES|Straubing
+356|Strullendorf ES|Strullendorf
+360|Robinson Barracks ES (formerly ES/MS; Stuttgart Dep School, ES/JHS)|Stuttgart
+357|Stuttgart ES, Panzer Kaserne
+359|Stuttgart HS
+358|Stuttgart HS, Ludwigsburg (formerly Ludwigsburg HS)
+361|Patch ES|Stuttgart-Vaihingen
+362|Patch HS
+951|Patch MS
+363|Todendorf ES|Todendorf
+364|Trier ES|Trier
+365|Ulm ES|Ulm
+366|Ulm HS
+367|Vilseck ES|Vilseck
+368|Vilseck HS
+369|Weiden ES|Weiden
+370|Weierhof ES|Weierhof
+371|Wertheim ES|Wertheim
+372|Wesermünde Dependents School|Wesermünde
+373|Wetzlar ES|Wetzlar
+374|Aukamm ES|Wiesbaden
+378|Lindsey ES (a.k.a. Hoyt S. Vandenberg ES)
+953|Wiesbaden Dependent School (formerly Lahnstrasse Schule)
+376|Wiesbaden ES (formerly Hainerberg ES, Hoyt S. Vandenberg ES)
+381|Wiesbaden HS (Gen. H.H. Arnold HS)
+380|Wiesbaden MS (formerly JHS)
+383|Wildflecken ES/MS|Wildflecken
+385|Worms ES|Worms
+952|Wunstorf ES|Wunstorf
+386|Würzburg ES (formerly Ben Franklin ES/JH, ES/MS 2007-08)|Würzburg
+772|Würzburg HS (formerly JHS/HS)
+773|Würzburg MS (formerly Ben Franklin ES/JH)
+391|Kreuzberg ES (formerly Zweibrücken ES #1)|Zweibrücken
+869|Zweibrücken ES #3
+389|Zweibrücken ES (formerly ES #2)
+390|Zweibrücken HS
+#eu/gr
+930|Athens ES|Athens
+393|Ekali ES|Ekali
+394|Glyfada ES (part of Athens ES)|Glyfada
+774|Iraklion American ES/JHS (a.k.a. Jack R. Kearns School)|Iraklion
+776|Larissa American School|Larissa
+398|Vari ES (part of Athens ES)|Vari
+#eu/gl
+399|Narsarssuak ES|Narsarssuak
+#eu/is
+781|A.T. Mahan ES (formerly Iceland ES)|Keflavík
+782|A.T. Mahan HS (formerly Iceland HS)
+#eu/it
+406|Avellino ES|Avellino
+407|Aviano ES (formerly Aviano ES #1)|Aviano
+408|Aviano ES #2
+931|Aviano JHS
+409|Aviano MS
+410|Aviano MS/HS (formerly Aviano HS)
+411|Brindisi ES, San Vito (combined ES/HS 1992-94)|Brindisi
+412|Brindisi JHS/HS (combined ES/HS 1992-94)
+413|Comiso ES/HS (formerly Comiso ES)|Comiso, Sicily
+414|Decimomannu ES|Decimomannu, Sardinia
+415|Gaeta ES/MS (formerly Joshua Barney School and Gaeta American School)|Gaeta
+789|La Maddalena ES (aka Vista Mare ES)|La Maddalena, Sardinia
+853|Leghorn American School (part of USFA)|Livorno (Leghorn) / Camp Darby
+417|Livorno ES (formerly Camp Darby ES)
+950|Livorno ES/MS
+418|Livorno HS
+932|Livorno Unit School
+419|American Forces Dependent HS, Naples|Naples
+421|Naples ES #2 (a.k.a. Pinetimare ES)
+420|Naples ES (formerly ES #1 and Forrest Sherman ES at Via Manzoni. Now at Gricignano.)
+422|Naples HS (formerly JHS/HS, and Forrest Sherman HS)
+423|Pordenone ES|Pordenone
+424|Rimini ES|Rimini
+425|Sigonella ES (formerly Stephen Decatur ES and ES/HS)|Sigonella, Sicily
+426|Sigonella MS/HS (formerly Stephen Decatur HS and ES/HS)
+427|Taranto ES/JHS|Taranto
+429|Torino ES|Torino
+933|Trieste ES|Trieste
+430|Vajont ES|Vajont
+431|Verona ES (a.k.a. Borgo Milano School and Riverside School)|Verona
+433|Vicenza ES|Vicenza
+434|Vicenza HS
+906|Vicenza MS
+#eu/nl
+604|AFNORTH ES (formerly AFCENT Intl. ES)|Brunssum
+605|AFNORTH MS/HS (formerly AFCENT Intl. HS)
+607|Coevorden ES|Coevorden
+609|Soesterberg ES/JHS|Soesterberg
+610|Soesterberg HS
+611|Uden ES|Uden
+612|Volkel ES|Volkel
+#eu/no
+613|Oslo American School (ES/JHS)|Oslo
+#eu/pt
+655|Lajes ES (then Lajes ES/HS)|Lajes
+656|Lajes HS (then Lajes ES/HS)
+#eu/es
+675|Alcoy ES|Alcoy
+676|Aranjuez ES|Aranjuez
+677|Benidorm ES|Benidorm
+678|Figueras ES|Figueras
+679|Irun ES|Irun
+680|Madrid American School (aka Generalissimo School)|Madrid
+939|Madrid ES
+940|Madrid HS
+941|Madrid JHS
+685|Royal Oaks ES/MS
+681|Torrejon ES (formerly Madrid ES)
+683|Torrejon HS (formerly Madrid HS)
+686|Majorca ES|Majorca
+938|David Farragut American School|Rota
+692|Rota ES (aka David Glasgow Farragut ES)
+693|Rota MS/HS (aka David Glasgow Farragut HS)
+880|San Pablo ES|Seville
+689|Santa Clara ES
+688|Sevilla ES/MS (formerly Moron ES)
+690|Sevilla HS
+942|Seville Dependent School
+691|Sonseca Base School|Sonseca
+1055|Madrid–Seville–Zaragoza|SPAIN COMBINED
+943|Zaragoza American School|Zaragoza
+695|Zaragoza ES
+696|Zaragoza HS
+#eu/tr
+945|Ankara American Education Association|Ankara
+704|Ankara ES (now Ankara ES/HS)
+707|Ankara ES/HS (aka George C. Marshall ES/HS)
+840|Ankara HS (aka George C. Marshall HS)
+709|Çiğli ES|Çiğli
+944|Adana Dependent School|Incirlik AB, Adana
+841|Incirlik ES
+712|Incirlik HS
+710|Incirlik Unit School
+713|Istanbul ES/JHS|Istanbul
+884|Izmir Dependent School|Izmir
+714|Izmir ES
+715|Izmir HS
+716|Kadikoy ES|Kadikoy
+717|Karamürsel Schools|Karamürsel
+720|Manzareli ES (aka Site 23 ES)|Manzareli
+#eu/gb
+34|Alconbury ES|Alconbury
+36|Alconbury HS
+35|Alconbury MS (formerly Molesworth JHS)
+37|Bentwaters ES|Bentwaters
+38|Bicester ES|Bicester
+39|Brize Norton ES|Brize
+40|Brize Norton JHS
+41|Bruntingthorpe ES|Bruntingthrope
+42|Burtonwood ES|Burtonwood
+43|Burtonwood HS
+45|Scotia North ES
+46|Chelveston ES (formerly Carwell ES)|Chelveston
+47|Chicksands ES/MS (formerly ES/JHS)|Chicksands
+77|St. Mawgan Joint Maritime Facility School|Cornwall
+51|Croughton American School|Croughton
+48|Croughton ES
+50|Croughton HS
+49|Croughton MS
+52|Denham ES|Denham
+53|Eastcote ES|Eastcote
+54|Fairford ES|Fairford
+55|Feltwell ES|Feltwell (Lakenheath)
+56|Lakenheath MS (formerly Feltwell MS and Lakenheath JHS)
+57|Greenham Common ES (formerly Welford ES)|Greenham Common
+58|Greenham Common ES/HS
+733|Greenham Common JHS
+59|High Wycombe ES|High Wycombe
+928|Lakenheath Dependents School|Lakenheath
+61|Lakenheath ES
+62|Lakenheath HS
+64|Liberty IS
+65|Little Rissington ES|Little Rissington
+843|Bushy Park Dependents School|London
+927|Bushy Park ES
+86|Central HS - Bushey Hall
+68|Central HS - Bushy Park
+69|London Central ES/MS/HS - High Wycombe
+60|London Central HS - High Wycombe
+72|Manston ES|Manston
+73|Menwith Hill ES/HS (formerly Harrogate American School, K–8)|Menwith Hill
+863|Mildenhall JHS|Mildenhall
+74|Molesworth ES/JHS|Molesworth
+71|Princess Gate ES|Princess Gate
+78|Sculthorpe ES/JHS (a.k.a. Sculthorpe Dependents' School)|Sculthorpe
+80|Shaftsbury ES|Shaftsbury
+81|Shepherd's Grove ES|Stanton, Suffolk
+82|Upper Heyford ES|Upper Heyford
+83|Upper Heyford HS
+737|Upper Heyford MS
+76|Upwood ES|Upwood
+84|Bushey Hall ES|Watford
+85|Bushey Hall JHS
+738|West Ruislip ES|West Ruislip
+89|Wethersfield Dependent School|Wethersfield
+90|Woodbridge ES|Woodbridge
+92|Woodbridge HS
+91|Woodbridge JHS
+672|William F. Halsey ES/MS (aka Edzell ES)|Brechin, Angus
+673|Holy Loch ES|Holy Loch
+674|Prestwick ES|Prestwick
+#na/ag
+1|Chaffee, White, Grissom Memorial School|Antigua Air Station
+#na/bs
+7|Chester Nimitz ES|Eleuthra Island
+#na/bm
+16|Roger B. Chaffee ES (formerly Kindley ES)|Naval Air Station Bermuda
+17|Roger B. Chaffee HS (formerly Kindley HS)
+#na/ca
+19|Arthur L. Bristol Dependents School|Argentia
+20|Goose Bay Dependents School|Goose Bay
+920|Goose ES
+21|Goose HS
+25|Pepperrell ES|St. John's
+26|Pepperrell HS
+22|Ernest Harmon ES|Stephenville
+24|Ernest Harmon HS
+#na/cu
+909|Naval Operating Base School|Guantanamo Bay
+27|William T. Sampson ES
+28|William T. Sampson ES/HS (formerly HS)
+910|William T. Sampson School
+#na/yy
+615|Balboa ES|Balboa / La Boca
+616|Balboa HS
+617|Canal Zone Junior College / Canal Zone College
+619|Coco Solo ES|Coco Solo
+732|Cristobal JHS/HS|Cristobal
+621|Curundu ES|Curundu
+622|Curundu JHS
+623|Diablo ES|Diablo
+624|Fort Clayton ES|Fort Clayton
+625|Fort Davis ES|Fort Davis
+626|Fort Gulick ES|Fort Gulick
+627|Fort Kobbe ES|Fort Kobbe
+628|Gamboa ES|Gamboa
+630|Howard ES|Howard
+632|Los Rios ES|Los Rios
+633|Margarita ES|Margarita
+#na/pr
+662|Fort Allen School (formerly Camp Losey)|Fort Allen
+658|Antilles Dependent School|Fort Buchanan
+659|Antilles ES
+661|Antilles HS
+866|Antilles Intermediate School
+660|Antilles MS
+911|Fort Buchanan ES
+862|Henry Barracks|Henry Barracks
+907|Borinquen Base School|Ramey AFB / Borinquen AS, Aguadilla
+663|Ramey ES (formerly "E" Street ES and Hook Road ES)
+665|Ramey HS
+664|Ramey MS
+667|Ramey School for Dependents (a.k.a. Ramey Base School)
+666|Ramey Unit School
+668|Roosevelt Roads ES|Roosevelt Roads
+669|Roosevelt Roads HS
+908|Roosevelt Roads School
+#na/tt
+703|Trinidad ES|Trinidad
+#na/us
+997|Berkeley Manor ES|Camp Lejeune
+959|Bitz IS
+962|Brewster MS (formerly JHS)
+960|DeLalio ES, MCAS New River
+961|Heroes ES
+958|Johnson PS
+915|Lejeune HS
+963|Midway Park School
+964|Montford Point School
+998|Stone Street ES
+956|Tarawa Terrace 1 PS
+957|Tarawa Terrace ES (formerly Tarawa Terrace 2 ES)
+970|Dahlgren ES/MS|Dahlgren, VA
+1002|England AFB ES|England AFB
+1018|Dexter ES|Fort Benning (formerly Moore and Benning)
+914|Faith MS
+1019|Loyd ES
+1020|McBride ES
+1021|Patch ES (USA)
+1022|Stowers ES
+1023|White ES
+1024|Wilber ES
+1025|Wilson ES
+981|Albritton MS (formerly JHS)|Fort Bragg (formerly Liberty and Bragg)
+982|Bowley ES
+983|Butner ES
+984|Devers ES
+1053|Gordon ES
+985|Hampton PS
+986|Holbrook ES
+987|Irwin IS
+988|McNair ES
+990|Murray PS
+992|Poole ES
+991|Pope ES
+993|Randall ES
+994|Randall MS
+995|Shughart ES
+996|Shughart MS
+1003|Barkley ES|Fort Campbell
+1004|Barsanti ES
+918|Fort Campbell HS
+1006|Jackson ES
+1007|Lincoln ES
+1008|Lucas ES
+1010|Mahaffey MS (formerly Fort Campbell MS aka South MS)
+1009|Marshall ES
+1011|Wassom MS (formerly North MS, Fort Campbell JHS)
+974|Fort Jackson ES (aka Hood Street ES)|Fort Jackson
+978|Pierce Terrace ES
+977|Pinckney ES
+1005|Briscoe ES|Fort Knox
+1012|Crittenberger ES
+1056|Fort Knox Independent Schools
+921|Fort Knox MS/HS (formerly HS, aka Scott HS)
+923|Kingsolver ES
+1013|Macdonald IS (formerly JHS)
+1014|Mudge ES
+1015|Pierce ES
+924|Scott IS (formerly JHS, ES, MS)
+1016|Stevens ES
+922|Van Voorhis ES
+1017|Walker IS
+1045|McClellan ES|Fort McClellan
+1001|Riley School|Fort Meade
+969|Fort Myer ES|Fort Myer
+1038|Fort Rucker ES|Fort Novosel (formerly Rucker)
+1039|Fort Rucker PS
+1037|Parker ES
+1032|Fitch JHS|Fort Ord
+1033|Hayes ES
+1034|Marshall ES, Fort Ord
+1035|Patton ES
+1036|Stilwell ES
+1026|Brittin ES|Fort Stewart
+1027|Diamond ES
+1028|Kessler ES
+1029|Murray ES
+968|Fort Monroe ES|Hampton, VA
+999|Sandia Base ES|Kirtland AFB
+1040|Maxwell AFB ES/MS (formerly ES)|Maxwell AFB
+971|Bolden ES/MS|MCAS Beaufort (Laurel Bay)
+972|Elliott ES
+973|Galer ES
+979|Laurel Bay IS
+975|Myrtle Beach AFB ES/HS|Myrtle Beach AFB
+976|Sandia ES
+980|Woodland Park School
+965|Ashurst ES|Quantico
+966|Burrows ES
+955|Crossroads ES (combined Ashurst, Burrows, & Russell)
+954|Quantico MS/HS (formerly Quantico Post School, Quantico Schools)
+967|Russell ES
+1031|Robins ES|Robins AFB
+912|West Point ES|West Point
+913|West Point MS
+1000|Westover AFB ES/HS|Westover AFB

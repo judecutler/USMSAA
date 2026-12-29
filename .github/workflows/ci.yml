@@ -12,3 +12,4 @@ jobs:
       - run: npm run build
       - run: npm run typecheck
       - run: npm test
+      - run: node aoshs/build.mjs && git diff --exit-code aoshs/site
