@@ -4,7 +4,7 @@ December 29, 2026
 
 ## What it is
 
-USMSAA is an independent alumni network for anyone who went to a DoDEA, DoDDS or DDESS school, open or closed. It is built and run by E.J. King alumni in Sasebo, Japan. DoDEA now also goes by DoWEA.
+USMSAA is an independent alumni network for anyone who went to a DoDEA, DoDDS or DDESS school, open or closed. It is built and run by alumni of E.J. King, the school in Sasebo, Japan. DoDEA now also goes by DoWEA.
 
 Military kids move often and lose touch, and there is no single place to find each other again. The site gives four groups a reason to come back:
 
