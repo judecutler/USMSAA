@@ -54,7 +54,7 @@ Three kinds of recognition are possible:
 | Rule | Does it apply? | Where the site stands |
 | --- | --- | --- |
 | No implied endorsement | Yes, now | The footer says the site is independent. |
-| Military logos | Yes, now | **Not met.** The logo strip shows five service marks without permission. |
+| Military logos | Yes, now | **Met on the homepage.** The logo strip shows no service marks. The other logos in it still need their owners’ permission. |
 | Accessibility (Section 508) | [Only to federal agencies](https://section508.gov/blog/do-section-508-accessibility-standards-apply-to-mywebsite), but expect to be asked | Automated checks pass on 14 screens. A person still needs to test it with a screen reader. |
 | Children’s privacy (COPPA) | Only if children under 13 join. [Most nonprofits are exempt](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312). | Under-13s are refused. |
 | Privacy Act and privacy reviews | Likely only if DoWEA runs the site or we hold its records | We take no records from DoWEA. |
@@ -68,13 +68,13 @@ A listing or partnership changes little. Becoming a government-run site would ch
 
 | Path | What users would notice |
 | --- | --- |
-| Listing | Military logos become plain names or go. The disclaimer gets more prominent. |
+| Listing | A more prominent disclaimer. NASA’s logo may have to go too. |
 | Partnership | The same, plus possible limits on current students. DoWEA may ask for parent permission, or for students to join only after graduating. |
 | Government-run | A government login, tighter limits on messaging, and member data treated as federal records. Private profiles and quick sign-up would be hard to keep. |
 
 Two changes matter most:
 
-- **Military logos.** The [Army](https://www.army.mil/atlp) says it doesn’t approve its marks for outside groups, including on nonprofit websites. The [Navy](https://www.navy.mil/TRADEMARKS/Trademark-License/) won’t license uses that suggest it endorses a group. The Air Force, Marine Corps and Space Force need checking too. University logos need each school’s permission.
+- **Logos.** The [Army](https://www.army.mil/atlp) says it doesn’t approve its marks for outside groups, including on nonprofit websites. The [Navy](https://www.navy.mil/TRADEMARKS/Trademark-License/) won’t license uses that suggest it endorses a group. So the homepage shows none of the services. NASA’s logo is also legally protected, and the universities, NBA, Coca-Cola Scholars and Boys & Girls Clubs each control theirs.
 - **Current students.** Contact between adults and minors is what a school system will look at hardest. If DoWEA objects, the simplest answer is to keep scholarships open to everyone and hold messaging until age 18.
 
 ## How it’s built
@@ -99,7 +99,7 @@ The site is built and tested in preview. It has not gone live, and no real perso
 **Before launch**
 
 - [ ] Set up the services above and send one real email and one real text
-- [ ] Replace the military logos, and get permission for the university ones
+- [ ] Get permission for each logo on the homepage, starting with NASA, and confirm an alum is connected to each
 - [ ] Choose at least two moderators
 - [ ] Have someone test the site with a screen reader
 - [ ] Check a sample of archive results against their sources

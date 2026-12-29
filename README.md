@@ -66,7 +66,7 @@ Every row says where it came from. Names are left out of anything from the last 
 ## Before launch
 
 - [ ] Delete one test account on the live site and check that its files went too.
-- [ ] Get permission for the logos in `public/logos`, or remove them. The military ones are protected and the services have licensing offices. Make sure members really did go to each college shown.
+- [ ] Get permission for the logos in `public/logos`, or remove them. Start with NASA, whose insignia is protected by law. Make sure an alum really is connected to each one shown. Don't add military service marks back.
 - [ ] Zoom the map into Sasebo after the first deploy. Street detail comes from OpenFreeMap, which could not be reached while building.
 - [ ] Send one real message by email and one by text, and reply to both.
 - [ ] Put a CAPTCHA or per-visitor limit on signed-out requests to take a name down. Today 100 of them fill the queue for everyone.
