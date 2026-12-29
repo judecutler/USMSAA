@@ -75,8 +75,15 @@ function Card({ me }: { me: Me }) {
       <label className="pick"><input type="radio" name="vis" checked={f.visibility === "private"} onChange={() => set("visibility", "private")} />Verified members only</label>
       <label className="pick"><input type="radio" name="vis" checked={f.visibility === "public"} onChange={() => set("visibility", "public")} />Everyone, including Google. Where you lived, fun facts and where you are now stay hidden.</label></>}</fieldset>
     <div className="saved" role="status">{state && <>{state}{!!past.current.length && <button type="button" className="maplink" onClick={undo}>Undo</button>}</>}</div></form>
-    <div id="a-contact" style={{ marginTop: 32 }} onClick={contactSeen}><ContactSettings /></div></div>
+    <div id="a-contact" style={{ marginTop: 32 }} onClick={contactSeen}><ContactSettings /></div><Leave /></div>
     <aside className="filters"><style>{`.saved{position:sticky;bottom:12px;min-height:44px;display:flex;align-items:center;gap:6px;padding-left:14px;background:var(--paper);border-top:2px solid var(--violet-ink)}.saved:empty{visibility:hidden}@media(max-width:900px){.saved{bottom:60px}}`}</style><MemberCard m={{ ...f, full_name: me.verified === "verified" ? me.full_name : f.full_name, stops: stops.filter((s) => s.base) }} /></aside></div></>;
+}
+function Leave() {
+  const { api } = useApp(), go = useGo(), { act, busy, note } = useAct(), [sure, setSure] = useState("");
+  return <details style={{ marginTop: 40 }}><summary>Delete my account</summary><form onSubmit={(e) => { e.preventDefault(); act(async () => { await api.deleteAccount(sure.trim().toLowerCase()); go("/"); }); }}>
+    <p>This removes your profile, messages, claims and documents. It can’t be undone. Archive results you added stay, without your name on them.</p>
+    <div className="field"><label htmlFor="a-sure">Type delete to confirm</label><input id="a-sure" autoComplete="off" value={sure} onChange={(e) => setSure(e.target.value)} /></div>{note}
+    <button className="btn" disabled={busy || sure.trim().toLowerCase() !== "delete"}>Delete my account</button></form></details>;
 }
 /** Listed by the school people remember, with the community after it. The community is what's saved. */
 const places = (["americas", "europe", "pacific"] as const).map((r) => [r, bases.filter((b) => b.region === r).map((b) => ({ id: b.id, text: [leadSchool(b)?.short, shortName(b)].filter(Boolean).join(", ") + (b.closed ? " (closed)" : "") })).sort((a, b) => a.text.localeCompare(b.text))] as const);

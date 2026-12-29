@@ -68,6 +68,7 @@ export function demoApi(persona: Persona = "visitor"): Api {
     async oauth() { throw new Error("This works once the site is connected to its database. In this preview, use an email address."); },
     async basics(b: Basics) { const m = need(); m.adult_on = adultOn(b.birth); Object.assign(m, { full_name: b.full_name, role: b.role, school: b.school ?? null, class_year: b.class_year ?? null }); if (b.override && overrides.has(norm(b.override))) await this.redeem(b.override); },
     async signOut() { me = null; conns = []; },
+    async deleteAccount(sure) { const m = need(); if (sure !== "delete") throw new Error("Type delete to confirm."); const i = all.findIndex((x) => x.slug === m.slug); if (i >= 0) all.splice(i, 1); me = null; conns = []; },
     async save(p) {
       const { verified: _v, moderator: _m, adult_on, slug: _s, asked_name: _a, ...rest } = p, m = need(), asks = m.verified === "verified" && rest.full_name && rest.full_name !== m.full_name;
       m.asked_name = asks ? rest.full_name! : null; if (asks) delete rest.full_name; Object.assign(m, rest); // as in 0009

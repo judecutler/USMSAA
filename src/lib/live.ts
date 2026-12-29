@@ -40,6 +40,7 @@ export function liveApi(): Api {
       if (b.override) await db.rpc("redeem_override", { c: b.override }); // a bad code never blocks joining
     },
     async signOut() { await db.auth.signOut(); },
+    async deleteAccount(sure) { await post("/api/account", { sure }); await db.auth.signOut({ scope: "local" }); },
     async save(p) {
       const { verified: _v, moderator: _m, slug: _s, ...rest } = p; // a new name on a verified account waits for a moderator (0009)
       delete rest.asked_name;

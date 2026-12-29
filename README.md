@@ -2,6 +2,8 @@
 
 Alumni network for people who went to DoDEA, DoDDS and DDESS schools. Next.js 16, Supabase (Postgres, sign-in, file storage), no other services required except an email sender.
 
+New here? [PROJECT.md](PROJECT.md) explains the whole project in plain English. This file is for whoever runs the code.
+
 Independent. Not affiliated with or endorsed by DoDEA/DoWEA or the Department of Defense. Keep that line in the footer.
 
 ## Run it
@@ -63,6 +65,7 @@ Every row says where it came from. Names are left out of anything from the last 
 
 ## Before launch
 
+- [ ] Delete one test account on the live site and check that its files went too.
 - [ ] Get permission for the logos in `public/logos`, or remove them. The military ones are protected and the services have licensing offices. Make sure members really did go to each college shown.
 - [ ] Zoom the map into Sasebo after the first deploy. Street detail comes from OpenFreeMap, which could not be reached while building.
 - [ ] Send one real message by email and one by text, and reply to both.

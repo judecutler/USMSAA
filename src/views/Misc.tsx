@@ -12,6 +12,7 @@ export function Safety() {
     <h2 style={{ marginTop: 36 }}>Documents you send us</h2><p>They go to a private folder only moderators can open, through links that expire in five minutes. The file is deleted when we approve or decline. Please cover ID numbers first.</p>
     <h2 style={{ marginTop: 36 }}>Messages by email and text</h2><p>When someone writes to you here, we pass it on by email or text, whichever you chose. Replies come back through us, so neither of you sees the other’s address or number. A copy stays on the site. Moderators can read conversations that involve someone under 18, and any that get reported. You can mute or block a conversation at any time.</p>
     <h2 style={{ marginTop: 36 }}>Your name in the archive</h2><p>Older results come from published newspaper stories and can include names. If one is yours and you’d rather it wasn’t here, claim it and ask us to take it off.</p>
+    <h2 style={{ marginTop: 36 }}>Leaving</h2><p>Delete your account from the bottom of My card. Your profile, messages, claims and documents go at once.</p>
     <h2 style={{ marginTop: 36 }}>Who we are</h2><p>{org.long} is independent. DoDEA doesn’t run it, see your data through it, or share your records with us.</p></div>;
 }
 export function Moderate() {

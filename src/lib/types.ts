@@ -52,6 +52,8 @@ export interface Api {
   oauth(provider: "linkedin_oidc" | "google"): Promise<void>;
   basics(b: Basics): Promise<void>;
   signOut(): Promise<void>;
+  /** For good. `sure` is the word the person typed. */
+  deleteAccount(sure: string): Promise<void>;
   save(p: Partial<Me>): Promise<void>;
   members(): Promise<Member[]>;
   member(slug: string): Promise<Member | null>;
