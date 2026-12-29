@@ -1,2 +1,69 @@
 "use client";
-export function Archive({ id }: { id?: string }) { return <div className="wrap page"><h1>{id ?? "Archive"}</h1></div>; }
+import { useMemo, useState } from "react";
+import { Link } from "@/lib/nav";
+import { useAct, useApp } from "@/lib/store";
+import { AddResults, ClaimIt, Fact, RecordStyle, Who, useResults } from "@/components/Records";
+import { schoolById } from "@/data/schools";
+import { today } from "@/components/ui";
+import type { Series } from "@/lib/archive-types";
+import { activities, activityOf, archiveApi, compKey, compName, holder, namedFrom, ordinal, parseCompKey, podiums, schoolName, seriesName, type Activity, type ArchiveRow } from "@/lib/archive";
+
+const css = `.pickser{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;margin:0 0 18px}.pickser a{color:var(--soft);text-decoration:none;border-bottom:6px solid transparent;padding:4px 0}.pickser a:hover{color:var(--violet-ink)}.pickser a[aria-current]{color:var(--ink);border-color:var(--sun)}.pickser img{height:56px;width:auto}
+.byyear{overflow:auto;max-height:80vh;border-block:1px solid var(--line)}.byyear table{border-collapse:separate;border-spacing:3px}.byyear th{font:600 14px var(--sans);text-align:left;background:var(--paper)}.byyear thead th{position:sticky;top:0;z-index:2;text-align:center;padding:8px 0;min-width:46px}.byyear th:first-child{position:sticky;left:0;z-index:1;min-width:148px;padding-right:10px}.byyear thead th:first-child{z-index:3;text-align:left}.byyear .kind th{font:700 17px var(--slab);padding:12px 0 4px}
+.byyear td{padding:0}.byyear td>*{display:grid;place-items:center;width:46px;height:44px;border-radius:2px;font:600 14px var(--sans);text-decoration:none;padding:0}.byyear td button{border:1px solid var(--line);background:none;color:transparent;cursor:pointer}.byyear td button:hover,.byyear td button:focus-visible{color:var(--violet-ink);border-color:var(--violet-ink)}
+.s1,.s2{color:var(--ink)}.s3,.s4{color:var(--paper)}.s1{background:color-mix(in srgb,var(--violet-ink) 16%,var(--paper))}.s2{background:color-mix(in srgb,var(--violet-ink) 36%,var(--paper))}.s3{background:color-mix(in srgb,var(--violet-ink) 74%,var(--paper))}.s4{background:var(--violet-ink)}.byyear td a:hover{outline:3px solid var(--sun)}
+.shades{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:12px 0 0}.shades i{display:inline-block;width:20px;height:20px;border-radius:2px;margin-right:6px;vertical-align:-4px}
+.stand{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px 44px;margin-bottom:48px}.stand h3{margin:0 0 8px}.stand ol,.stand ul{margin:0;padding:0;list-style:none}.stand li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:0 10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line)}.stand li>span:first-child{color:var(--soft)}.stand .p1{background:var(--sun);color:var(--on-sun);padding:14px 12px;border:0}.stand .p1 *,.stand .p1>span:first-child{color:inherit}.skl{font-family:var(--slab);font-weight:700;color:var(--ink);text-decoration-thickness:1px;font-size:16px}.p1 .skl{font-size:27px;line-height:1.15}.p2 .skl{font-size:21px}.p3 .skl{font-size:18px}.stand .by{grid-column:2/-1;font-size:15px}.by:empty{display:none}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.35fr) minmax(0,1.15fr);gap:4px 22px;padding:14px 0;border-top:1px solid var(--line)}.ev h3{margin:0;font-size:18px}.ev>div{border-top:4px solid var(--line);padding-top:6px}.ev .p1{border-color:var(--sun)}.ev .p2{margin-top:10px}.ev .p3{margin-top:18px}.ev .p1 .skl{font-size:23px}.ev .p2 .skl{font-size:19px}.ev .p3 .skl{font-size:16px}.ev .det{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center}.ev .others{grid-column:2/-1;border:0;font-size:15px;color:var(--soft)}
+.ev,.stand{overflow-x:clip}.others>span{display:inline-block}.winners{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 44px}.winners .ev{grid-template-columns:130px minmax(0,1fr);align-items:baseline}.winners .p1{border:0;padding:0}
+@media(max-width:760px){.pickser{gap:4px 16px}.pickser img{height:38px}.byyear th:first-child{min-width:108px}.ev{grid-template-columns:minmax(0,1fr)}.ev .p1,.ev .p2,.ev .p3{margin-top:4px}.ev .p2{margin-left:16px}.ev .p3{margin-left:32px}.ev .others{grid-column:1}}`;
+const level = (n: number) => (n < 3 ? 1 : n < 10 ? 2 : n < 40 ? 3 : 4);
+const plural = (n: number, w: string) => `${n.toLocaleString("en-US")} ${w}${n === 1 ? "" : "s"}`;
+
+/** /archive is every activity by year. /archive/euros is the same for Europe. /archive/far-east-wrestling-2023 is one tournament. */
+export function Archive({ id }: { id?: string }) {
+  const comp = id ? parseCompKey(id) : null, [rows, loaded] = useResults();
+  return <div className="wrap page"><RecordStyle /><style>{css}</style>{comp ? <Comp key={id} id={id!} {...comp} rows={rows} loaded={loaded} /> : <Index series={id === "euros" ? "euros" : "far-east"} rows={rows} loaded={loaded} />}</div>;
+}
+
+function Index({ series, rows, loaded }: { series: Series; rows: ArchiveRow[]; loaded: boolean }) {
+  const now = new Date().getFullYear(), [add, setAdd] = useState<{ activity?: string; year?: number } | null>(null), [start, setStart] = useState<{ activity?: string; year?: number }>({});
+  const { count, first, all } = useMemo(() => { const count = new Map<string, number>(); let first = now, all = 0; for (const r of rows) if (r.series === series && r.state === "approved") { count.set(compKey(r), (count.get(compKey(r)) ?? 0) + 1); first = Math.min(first, r.year); all++; } return { count, first: Math.min(first, now - 14), all }; }, [rows, series, now]);
+  const years = Array.from({ length: now - first + 1 }, (_, i) => now - i), extra = [...new Set(rows.filter((r) => r.series === series).map((r) => r.activity))].filter((a) => !activities.some((x) => x.id === a)).map(activityOf), list = [...activities, ...extra];
+  const open = (x: { activity?: string; year?: number }) => { setStart(x); setAdd(x); };
+  const line = (a: Activity) => <tr key={a.id}><th scope="row">{a.name}</th>{years.map((y) => { const n = count.get(compKey({ series, activity: a.id, year: y })); return <td key={y}>{n ? <Link className={"s" + level(n)} href={`/archive/${compKey({ series, activity: a.id, year: y })}`} aria-label={`${a.name} ${y}, ${plural(n, "result")}`}>{n}</Link> : <button tabIndex={-1} aria-label={`Add ${a.name} ${y}`} title={`Add ${a.name} ${y}`} onClick={() => open({ activity: a.id, year: y })}>+</button>}</td>; })}</tr>;
+  return <><h1 className="pickser">{(["far-east", "euros"] as const).map((s) => <Link key={s} href={s === "euros" ? "/archive/euros" : "/archive"} aria-current={s === series ? "page" : undefined}>{seriesName[s]}</Link>)}{series === "far-east" && <Emblem />}</h1>
+    <div className="head" style={{ marginBottom: 16 }}><p>{!loaded ? "Loading" : all ? `${plural(all, "result")} from ${plural(count.size, "tournament")}, ${first === now ? now : `${Math.min(...[...count.keys()].map((k) => +k.slice(-4)))} to ${Math.max(...[...count.keys()].map((k) => +k.slice(-4)))}`}. An empty square is one nobody has added.` : "Nothing recorded yet."}</p><button className="btn tiny main" onClick={() => open({})}>Add results</button></div>
+    <div className="byyear" role="region" aria-label={`${seriesName[series]} results by activity and year`} tabIndex={0}><table><thead><tr><th scope="col">Activity</th>{years.map((y) => <th key={y} scope="col">{y}</th>)}</tr></thead>
+      {([["sport", "Sports"], ["academic", "Academics"], ["arts", "Arts"]] as const).map(([k, t]) => <tbody key={k}><tr className="kind"><th scope="rowgroup">{t}</th></tr>{list.filter((a) => a.kind === k).map(line)}</tbody>)}</table></div>
+    <p className="shades small"><span>Results recorded:</span>{[["s1", "1 or 2"], ["s2", "3 to 9"], ["s3", "10 to 39"], ["s4", "40 or more"]].map(([c, t]) => <span key={c}><i className={c} />{t}</span>)}</p>
+    <AddResults open={!!add} close={() => setAdd(null)} start={{ series, ...start }} rows={rows} /></>;
+}
+/** Shown only if the file is there. The one-file preview carries its pictures inside it. */
+const emblem = (JSON.parse(process.env.NEXT_PUBLIC_LOGOS || "{}") as Record<string, string>)["far-east"] ?? "/logos/far-east.png";
+function Emblem() {
+  const [ok, setOk] = useState(true);
+  // eslint-disable-next-line @next/next/no-img-element
+  return ok ? <img src={emblem} alt="" ref={(i) => { if (i?.complete && !i.naturalWidth) setOk(false); }} onError={() => setOk(false)} /> : null;
+}
+
+const School = ({ r }: { r: ArchiveRow }) => (schoolById(r.school) ? <Link className="skl" href={"/schools/" + r.school}>{schoolName(r)}</Link> : <span className="skl">{schoolName(r)}</span>);
+function Comp({ id, series, activity, year, rows, loaded }: { id: string; series: Series; activity: string; year: number; rows: ArchiveRow[]; loaded: boolean }) {
+  const p = useMemo(() => podiums(rows, id), [rows, id]), [add, setAdd] = useState(false), [taking, setTaking] = useState(false), name = compName({ series, activity, year }).replace(/, (\d{4})$/, " $1");
+  const years = [...new Set(rows.filter((r) => r.series === series && r.activity === activity && r.state === "approved").map((r) => r.year))].sort((a, b) => a - b), before = years.filter((y) => y < year).at(-1), after = years.find((y) => y > year), to = (y: number) => "/archive/" + compKey({ series, activity, year: y });
+  const mine = rows.filter((r) => r.series === series && r.activity === activity && r.year === year), waiting = mine.filter((r) => r.state === "pending").length, src = [...new Set(mine.filter((r) => r.state === "approved").map((r) => r.src))], hidden = namedFrom(year) > +today().slice(0, 4), people = p.events.length + p.awards.length > 0, named = mine.some((r) => r.state === "approved" && r.name && r.kind !== "team");
+  const missing = [!p.teams.length && "team standings", !p.events.length && "individual results", !p.awards.length && "awards"].filter(Boolean) as string[], who = (r: ArchiveRow) => <><Who r={r} />{taking && r.name && r.kind !== "team" && <TakeOff r={r} />}</>;
+  return <><p style={{ margin: "0 0 6px" }}><Link href={series === "euros" ? "/archive/euros" : "/archive"}>All {seriesName[series]} results</Link></p>
+    <div className="head"><h1 style={{ margin: 0 }}>{name}</h1><div className="row">{before && <Link className="btn tiny" href={to(before)} aria-label={`Previous recorded year, ${before}`}>← {before}</Link>}{after && <Link className="btn tiny" href={to(after)} aria-label={`Next recorded year, ${after}`}>{after} →</Link>}<button className="btn tiny main" onClick={() => setAdd(true)}>Add results</button></div></div>
+    <p>{!loaded ? "Loading" : !p.total ? "Nobody has added this one yet." : `${plural(p.total, "result")} recorded.${missing.length ? ` Still missing: ${missing.join(" and ")}.` : ""}`}{waiting ? ` ${waiting} of yours ${waiting === 1 ? "is" : "are"} waiting for a check.` : ""}{hidden && people ? ` Names show from ${namedFrom(year)}, or sooner if an adult claims their own.` : ""}</p>
+    {!!p.teams.length && <div className="stand">{p.teams.map((t) => <section key={(t.division ?? "") + t.event}><h3>{[t.division && `Division ${t.division}`, t.event].filter(Boolean).join(", ") || "Teams"}</h3><ol>{t.rows.map((r) => <li key={r.id} className={r.place && r.place < 4 ? "p" + r.place : undefined}><span>{r.place ?? ""}</span><School r={r} /><span><Fact r={r} field="mark" /></span><span className="by">{r.note && <span className="small">{r.note} </span>}{who(r)} <ClaimIt r={r} /></span></li>)}</ol></section>)}</div>}
+    <div className={p.events.every((e) => e.rows.every((r) => r.place === 1) && !e.rest.length) ? "winners" : undefined}>{p.events.map((e) => <section className="ev" key={e.event}><h3>{e.event}</h3>{[1, 2, 3].map((n) => { const at = e.rows.filter((r) => r.place === n); return at.length ? <div key={n} className={"p" + n}>{at.map((r) => <div key={r.id}><span className="small">{ordinal(n)} </span><School r={r} /><div className="det"><span>{who(r)}</span><Fact r={r} field="mark" />{r.note && <span className="small">{r.note}</span>}<ClaimIt r={r} /></div></div>)}</div> : null; })}
+      {!!e.rest.length && <div className="others">{e.rest.map((r) => <span key={r.id} style={{ marginRight: 16 }}>{r.place ? ordinal(r.place) + " " : ""}{schoolName(r)}{(r.name || r.claims?.length) ? <>, {who(r)}</> : null}{r.mark && <> <Fact r={r} field="mark" /></>} <ClaimIt r={r} /></span>)}</div>}</section>)}</div>
+    {!!p.awards.length && <section className="stand" style={{ marginTop: 40 }}><div><h3>Awards</h3><ul>{p.awards.map((r) => <li key={r.id} style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}><span style={{ color: "var(--ink)" }}>{r.event}{r.division ? `, Division ${r.division}` : ""}</span><School r={r} /><span className="by" style={{ gridColumn: "1/-1" }}>{who(r)} <ClaimIt r={r} /></span></li>)}</ul></div></section>}
+    <p className="small" style={{ marginTop: 32 }}>{src.length > 0 && <>From {src.map((s, i) => { let host = ""; try { host = /^https?:/.test(s) ? new URL(s).hostname.replace(/^www\./, "") : ""; } catch { /* shown as text */ } return <span key={s}>{i ? ", " : ""}{host ? <a href={s}>{host}{src.length > 1 ? ` (${i + 1})` : ""}</a> : s}</span>; })}. </>}{named && <button className="quiet" aria-pressed={taking} onClick={() => setTaking(!taking)}>{taking ? "Done" : "Take my name off"}</button>}</p>
+    <AddResults open={add} close={() => setAdd(false)} start={{ series, activity, year }} rows={rows} /></>;
+}
+function TakeOff({ r }: { r: ArchiveRow }) {
+  const { api } = useApp(), { act, busy, error } = useAct(), [asked, setAsked] = useState(false);
+  return asked ? <span className="small" role="status"> A moderator will take it off.</span> : <> <button className="quiet" disabled={busy} aria-label={`Take ${holder(r, today())} off`} onClick={() => act(async () => { await archiveApi(api).hideName(r.id); setAsked(true); })}>Take off</button>{error && <span className="small" role="alert">{error}</span>}</>;
+}

@@ -11,7 +11,7 @@ export type Member = {
   /** Null when the viewer is not verified. */
   stops: Stop[] | null; fun_facts: string[] | null; area: string | null;
 };
-export type Me = Member & { verified: "unverified" | "pending" | "verified"; adult_on: string | null; moderator: boolean };
+export type Me = Member & { verified: "unverified" | "pending" | "verified"; adult_on: string | null; moderator: boolean; asked_name?: string | null };
 export type Kind = "connect" | "mentor" | "speak";
 export type Msg = { mine: boolean; body: string; at: string };
 export type Connection = { id: string; kind: Kind; state: "pending" | "accepted" | "declined"; outgoing: boolean; name: string; slug: string | null; minor: boolean; messages: Msg[] };
@@ -23,7 +23,7 @@ export type Report = { id: string; name: string; url: string; problem: Problem; 
 export type Post = { id: string; kind: "victory" | "memory" | "reunion" | "history"; base: string; title: string; body: string; year?: number | null; source_url?: string | null; state: "pending" | "approved" | "rejected" };
 export type News = { url: string; title: string; source: string; published: string; image?: string | null };
 export type VerifyMethod = "dodea_email" | "transcript" | "diploma" | "schoolinks" | "vouch" | "other";
-export type QueueItem = { id: string; type: "verification" | "post" | "report" | "flag" | "result" | "claim" | "fix"; title: string; detail: string; link?: string };
+export type QueueItem = { id: string; type: "verification" | "post" | "report" | "flag" | "result" | "claim" | "fix" | "name"; title: string; detail: string; link?: string };
 /** The only questions asked before someone has an account. */
 export type Basics = { full_name: string; role: Role; birth: string; school?: string; class_year?: number; override?: string };
 

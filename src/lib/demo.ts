@@ -4,7 +4,7 @@ import type { Api, Basics, Connection, Me, Member, Post, QueueItem, Report } fro
 import { members as seed, sampleAreas, samplePosts, sampleReports } from "@/data/sample";
 import { scholarships } from "@/data/scholarships";
 import { news } from "@/data/news";
-import { histories, victories } from "@/data/history";
+import { histories } from "@/data/history";
 import { adultOn, isAdult, isSchoolEmail } from "./config";
 import type { DemoCtx } from "./features/ctx";
 import { vouchDemo } from "./features/vouch.demo";
@@ -29,7 +29,7 @@ export function project(m: Member, viewer: Me | null): Member | null {
 const overrides = new Map<string, boolean>([["DEMO24681357", false]]);
 const norm = (c: string) => c.toUpperCase().replace(/[^0-9A-Z]/g, "");
 export function demoApi(persona: Persona = "visitor"): Api {
-  const all = structuredClone(seed), posts: Post[] = [...histories, ...victories, ...samplePosts].map((p) => ({ ...p })), reports: Report[] = structuredClone(sampleReports);
+  const all = structuredClone(seed), posts: Post[] = [...histories, ...samplePosts].map((p) => ({ ...p })), reports: Report[] = structuredClone(sampleReports);
   let me: Me | null = null, conns: Connection[] = [], code = "", pending = "", n = 0;
   const list = structuredClone(scholarships);
   const id = () => "d" + ++n, by = (s: string) => all.find((m) => m.slug === s)!;
@@ -69,7 +69,8 @@ export function demoApi(persona: Persona = "visitor"): Api {
     async basics(b: Basics) { const m = need(); m.adult_on = adultOn(b.birth); Object.assign(m, { full_name: b.full_name, role: b.role, school: b.school ?? null, class_year: b.class_year ?? null }); if (b.override && overrides.has(norm(b.override))) await this.redeem(b.override); },
     async signOut() { me = null; conns = []; },
     async save(p) {
-      const { verified: _v, moderator: _m, adult_on, slug: _s, ...rest } = p; Object.assign(need(), rest);
+      const { verified: _v, moderator: _m, adult_on, slug: _s, asked_name: _a, ...rest } = p, m = need(), asks = m.verified === "verified" && rest.full_name && rest.full_name !== m.full_name;
+      m.asked_name = asks ? rest.full_name! : null; if (asks) delete rest.full_name; Object.assign(m, rest); // as in 0009
       if (!me!.adult_on && adult_on) me!.adult_on = adult_on;
       if (!isAdult(me!.adult_on)) me!.visibility = "private";
       const i = all.findIndex((m) => m.slug === me!.slug); if (i >= 0) all[i] = structuredClone(me!);

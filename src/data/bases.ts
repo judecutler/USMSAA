@@ -121,6 +121,7 @@ export const life: Record<string, Life> = {
   munich: { from: 1946, to: 1992, mascot: "Mustangs", colors: "Blue and white", src: W + "Munich_American_High_School" }, nuernberg: { from: 1946, to: 1995, mascot: "Eagles", colors: "Green and white", src: W + "Nurnberg_American_High_School" },
   wuerzburg: { from: 1954, to: 2009, mascot: "Wolves", colors: "Purple and gold", src: DE }, spangdahlem: { from: 2017, src: DE }, stuttgart: { from: 1979, src: DE },
   yokohama: { from: 1946, to: 1971, mascot: "Red Devils", src: W + "Nile_C._Kinnick_High_School" }, yokosuka: { from: 1971, mascot: "Red Devils", src: W + "Nile_C._Kinnick_High_School" },
+  sasebo: { from: 1948, mascot: "Cobras", colors: "Red and black", src: W + "Ernest_J._King_Middle_High_School" },
   "okinawa-camps": { from: 1946, mascot: "Dragons", src: W + "Kubasaki_High_School" }, kadena: { from: 1981, src: W + "Kadena_High_School" },
   seoul: { from: 1959, to: 2019, mascot: "Falcons", src: W + "Seoul_American_High_School" }, london: { from: 1952, to: 2007, src: W + "London_Central_High_School" },
 };
@@ -132,3 +133,5 @@ export function statusIn(b: Base, year: number): Status {
   return year < l.from ? "before" : l.to && year >= l.to ? "closed" : "open";
 }
 export const shortName = (b: Base) => b.name.replace(/ \(.*/, "");
+/** "Sasebo, Japan". Says a place once when the community and the country share a name. */
+export const areaOf = (b: Base) => (b.place.startsWith(shortName(b)) ? b.place : `${shortName(b)}, ${b.place}`);

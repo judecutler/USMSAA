@@ -16,10 +16,11 @@ export const Mark = ({ s = 28 }: { s?: number }) => (
 
 export function Shell({ children }: { children: ReactNode }) {
   const { api, me, persona, become, refresh } = useApp(), path = usePath(), go = useGo(), [open, setOpen] = useState<"" | "menu" | "me">(""), top = useRef<HTMLElement>(null);
-  const [conns] = useLoad(async (a) => (await a.me() ? a.connections() : []), []), waiting = conns.filter((c) => c.state === "pending" && !c.outgoing).length;
+  const [conns] = useLoad(async (a) => (await a.me() ? a.connections() : []), []), waiting = conns.filter((c) => c.state === "pending" && !c.outgoing).length,
+    [asks] = useLoad(async (a) => (await a.me() ? a.vouches() : []), []), todo = waiting + asks.filter((v) => !v.outgoing && v.state === "asked").length;
   useEffect(() => setOpen(""), [path]);
   useEffect(() => { const out = (e: PointerEvent) => { if (!top.current?.contains(e.target as Node)) setOpen(""); }, esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(""); }; addEventListener("pointerdown", out); addEventListener("keydown", esc); return () => { removeEventListener("pointerdown", out); removeEventListener("keydown", esc); }; }, []);
-  const cur = (h: string) => (h === "/" ? path === "/" : path.startsWith(h)) ? "page" as const : undefined;
+  const cur = (h: string) => (h === "/" ? path === "/" : path.startsWith(h) || (h === "/schools" && path.startsWith("/archive"))) ? "page" as const : undefined;
   const mine = <>{([["card", "My card"], ["inbox", waiting ? `Messages (${waiting} new)` : "Messages"], ["verify", me?.verified === "verified" ? "Verified" : "Get verified"]] as const).map(([k, t]) => <Link key={k} href={"/account/" + k}>{t}</Link>)}{me?.moderator && <Link href="/moderate">Review queue</Link>}<button onClick={async () => { await api.signOut(); setOpen(""); await refresh(); go("/"); }}>Sign out</button></>;
   return <>
     {api.demo && <div className="demo"><div className="wrap"><label htmlFor="persona">Preview, invented members. View as</label>
@@ -28,17 +29,17 @@ export function Shell({ children }: { children: ReactNode }) {
       <Link href="/" className="brand"><Mark />{org.short}</Link>
       <nav aria-label="Main">{links.map(([h, t]) => <Link key={h} href={h} aria-current={cur(h)}>{t}</Link>)}</nav>
       <Search />
-      <div className="acts">{!me && <Link href="/join" className="btn tiny main">Join</Link>}
-        <button className={"ico" + (cur("/account") ? " on" : "")} aria-label={me ? "My profile" + (waiting ? `, ${waiting} new` : "") : "Sign in"} aria-expanded={me ? open === "me" : undefined} onClick={() => (me ? setOpen(open === "me" ? "" : "me") : go("/signin"))}><Icon n="user" />{!!waiting && <i>{waiting}</i>}</button>
+      <div className="acts">{!me && <Link href="/join" className="btn tiny main">Join or sign in</Link>}
+        {me && <button className={"ico" + (cur("/account") ? " on" : "")} aria-label={"My profile" + (todo ? `, ${todo} new` : "")} aria-expanded={open === "me"} onClick={() => setOpen(open === "me" ? "" : "me")}><Icon n="user" />{!!todo && <i>{todo}</i>}</button>}
         <button className="ico burger" aria-label="Menu" aria-expanded={open === "menu"} onClick={() => setOpen(open === "menu" ? "" : "menu")}><Icon n={open === "menu" ? "close" : "menu"} /></button></div>
       {open === "me" && me && <div className="drop"><strong>{me.full_name}</strong>{mine}</div>}
-      {open === "menu" && <div className="drop"><Link href="/scholarships/report">Report a scholarship form</Link>{me?.moderator && <Link href="/moderate">Review queue</Link>}<Link href="/safety">Privacy and safety</Link><a href="https://jst.doded.mil/dodea">Get your DoDEA transcript</a>{!me && <><Link href="/signin">Sign in</Link><Link href="/join">Join</Link></>}</div>}
+      {open === "menu" && <div className="drop"><Link href="/archive">Far East and Euros</Link><Link href="/scholarships/report">Report a scholarship form</Link>{me?.moderator && <Link href="/moderate">Review queue</Link>}<Link href="/safety">Privacy and safety</Link><a href="https://jst.doded.mil/dodea">Get your DoDEA transcript</a>{!me && <Link href="/join">Join or sign in</Link>}</div>}
     </div></header>
     <main>{children}</main>
     <footer className="foot"><div className="wrap cols">
-      <div><h3>{org.long}</h3><p className="small">Run by alumni. Not part of, endorsed by or paid for by DoDEA (also called DoWEA), the Department of Defense or any military service.</p></div>
+      <div><h3>{org.long}</h3><p className="small">Built and run by E.J. King alumni. Not part of, endorsed by or paid for by DoDEA (also called DoWEA), the Department of Defense or any military service.</p></div>
       <ul>{links.map(([h, t]) => <li key={h}><Link href={h}>{t}</Link></li>)}</ul>
-      <ul><li><Link href="/scholarships/report">Report a scholarship form</Link></li><li><Link href="/safety">Privacy and safety</Link></li><li><a href="https://jst.doded.mil/dodea">Get your DoDEA transcript</a></li></ul>
+      <ul><li><Link href="/archive">Far East and Euros archive</Link></li><li><Link href="/scholarships/report">Report a scholarship form</Link></li><li><Link href="/safety">Privacy and safety</Link></li><li><a href="https://jst.doded.mil/dodea">Get your DoDEA transcript</a></li></ul>
     </div></footer>
     <nav className="tabs" aria-label="Sections">{([["/", "Home", "home"], ...links] as [string, string, IconName][]).map(([h, t, i]) => <Link key={h} href={h} aria-current={cur(h)}><Icon n={i} />{t}</Link>)}</nav></>;
 }

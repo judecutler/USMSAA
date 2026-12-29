@@ -11,7 +11,7 @@ import { find, index } from "../src/lib/search";
 import { scholarships } from "../src/data/scholarships";
 import { news } from "../src/data/news";
 import { life, statusIn } from "../src/data/bases";
-import { histories, newsAbout, victories, famous } from "../src/data/history";
+import { histories, newsAbout, famous } from "../src/data/history";
 import { samplePosts, members } from "../src/data/sample";
 const names = "Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming".split(",");
 const sel = (l: string[]) => `<form><select name=c><option>US</select><select>${l.map((x) => `<option value="x">${x}</option>`).join("")}</select></form>`;
@@ -47,13 +47,13 @@ test("demo mode follows the same privacy rules", async () => {
   const kid = demoApi("student"); await assert.rejects(kid.request("nate-brannigan", "connect", "hi"), /under 18/); await kid.request("jordan-ellis", "mentor", "hi"); await kid.save({ visibility: "public" }); assert.equal((await kid.me())!.visibility, "private"); assert.equal((await demoApi().posts()).filter((p) => p.kind !== "history").length, 0);
 });
 test("every base mentioned in the content exists, and open school counts match", () => {
-  const ids = new Set(bases.map((b) => b.id)); assert.equal(ids.size, bases.length); for (const x of [...histories, ...victories, ...samplePosts, ...famous]) assert.ok(ids.has(x.base), x.base); for (const m of members) for (const s of m.stops!) assert.ok(ids.has(s.base), s.base);
+  const ids = new Set(bases.map((b) => b.id)); assert.equal(ids.size, bases.length); for (const x of [...histories, ...samplePosts, ...famous]) assert.ok(ids.has(x.base), x.base); for (const m of members) for (const s of m.stops!) assert.ok(ids.has(s.base), s.base);
   const n = (r: string) => bases.filter((b) => b.region === r && !b.closed).flatMap((b) => b.schools).length; assert.deepEqual([n("americas"), n("europe")], [50, 64]); console.log("pacific", n("pacific"));
 });
 
 test("one search finds people, schools, scholarships, histories and news, ignoring accents", async () => {
   const ix = async (p: "visitor" | "alum") => { const a = demoApi(p); return index({ members: await a.members(), posts: await a.posts(), news, scholarships }); }, out = await ix("visitor"), alum = await ix("alum"), g = (r: typeof out, q: string) => find(r, q).map((h) => h.group + ":" + h.title);
-  assert.equal(g(out, "tomas")[0], "Members:Tomás Herrera"); assert.ok(g(out, "nurnberg").includes("Schools:Nürnberg")); assert.ok(g(out, "king 2009").includes("Members:Danielle Okafor")); assert.ok(g(out, "GE-Reagan")[0].startsWith("Scholarships")); assert.ok(g(out, "christmas drop")[0].startsWith("News")); assert.ok(g(out, "typhoon")[0].startsWith("Histories"));
+  assert.equal(g(out, "tomas")[0], "Members:Tomás Herrera"); assert.ok(g(out, "nurnberg").includes("Schools:Nürnberg American High")); assert.ok(g(out, "king 2009").includes("Members:Danielle Okafor")); assert.ok(g(out, "GE-Reagan")[0].startsWith("Scholarships")); assert.ok(g(out, "christmas drop")[0].startsWith("News")); assert.ok(g(out, "typhoon")[0].startsWith("Histories"));
   assert.ok(!g(out, "whitfield").length && g(alum, "whitfield").length); assert.ok(!g(out, "reunion").length && g(alum, "reunion").length);
 });
 test("news is matched to the schools it names", () => {

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 import { Provider } from "@/lib/store";
 import { Shell } from "@/components/ui";

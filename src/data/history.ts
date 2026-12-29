@@ -33,6 +33,8 @@ export const timelineSources = [["DoDEA's 75-year history", "https://www.dodea.e
 
 const h = (base: string, title: string, body: string, source_url: string, year?: number): Post => ({ id: "h-" + base, kind: "history", base, title, body, source_url, year, state: "approved" });
 export const histories: Post[] = [
+  h("sasebo", "It began in Dragon Gulch", "E.J. King started in 1948 as the Sasebo Dependents “Dragon” School, with 48 students from 1st to 12th grade in the Dragon Gulch housing area. It’s named for Fleet Admiral Ernest J. King. The teams are the Cobras, in red and black. A new building opened in 2022.", "https://en.wikipedia.org/wiki/Ernest_J._King_Middle_High_School", 1948),
+  { ...h("sasebo", "2003 onward", "The K-12 school split in two in 2003, leaving about 300 students in grades 6 to 12. That year’s tennis team went undefeated and won the DoDDS tournament. Boys’ volleyball came back in 2015–16, and the first track team ran in 2018–19.", "https://aoshs.org/collections/school-histories/as/jp/891", 2003), id: "h-sasebo-2" },
   h("yokosuka", "Yo-Hi moved, and kept its name", "Kinnick opened in Yokohama in 1946 and moved to the Yokosuka naval base in 1971. It kept the Red Devils and the nickname Yo-Hi. The formal naming after Nile Kinnick came in 1990, though people had been using it for decades.", "https://en.wikipedia.org/wiki/Nile_C._Kinnick_High_School", 1946),
   h("yokohama", "The first Yo-Hi", "This was the original home of what is now Nile C. Kinnick High, from 1946 until the move to Yokosuka in 1971. Mark Hamill's class of 1969 was one of the last to graduate here.", "https://en.wikipedia.org/wiki/Nile_C._Kinnick_High_School", 1946),
   h("kaiserslautern", "Once the largest", "From 1953 to 1958 the school had a dormitory for about 150 French and German students. By 1982, with more than 1,600 students, it was the largest military-run high school outside the continental United States.", "https://en.wikipedia.org/wiki/Kaiserslautern_High_School", 1953),
@@ -47,17 +49,8 @@ export const histories: Post[] = [
   h("seoul", "Sixty years at Yongsan", "Seoul American High opened in 1959 with 150 students and passed 1,000 at its peak. When U.S. forces moved to Camp Humphreys, enrollment fell to 146. The Falcons closed in 2019.", "https://en.wikipedia.org/wiki/Seoul_American_High_School", 1959),
   h("london", "Bushy Park to Daws Hill", "London Central opened at Bushy Park in 1952, moved to Bushey Hall in 1962 and to RAF Daws Hill in 1971. About 75 of its last 360 students were boarders. The doors were locked in June 2007.", "https://en.wikipedia.org/wiki/London_Central_High_School", 1952),
   h("panama", "Red Machine or Bulldogs, by surname", "At Balboa High your last name picked your team. A to K were the Red Machine, L to Z the Bulldogs. The building was started in 1942, and the school closed in 1999.", "https://en.wikipedia.org/wiki/Balboa_High_School_(Panama)", 1942),
-  h("bahrain", "A campus on hold", "The Bahrain School was reported not to be operating on campus as of September 2026. High school students could finish the year through the DoDEA Virtual High School or enroll somewhere new..", "https://en.wikipedia.org/wiki/Bahrain_School", 2026),
+  h("bahrain", "A campus on hold", "The Bahrain School was reported not to be operating on campus as of September 2026. High school students could finish the year through the DoDEA Virtual High School or enroll somewhere new.", "https://en.wikipedia.org/wiki/Bahrain_School", 2026),
 ];
-const v = (id: string, base: string, title: string, body: string, source_url: string): Post => ({ id, kind: "victory", base, title, body, source_url, year: 2026, state: "approved" });
-export const victories: Post[] = [
-  v("v1", "kadena", "Far East Division I volleyball champions", "Kadena beat Humphreys 3-0 for its first girls volleyball title in more than forty years.", "https://www.stripes.com/scoreboards-pacific/2026-10-17/pacific-scoreboard:-oct.-17,-2026-23179740.html"),
-  v("v2", "kadena", "Far East cross country, overall school champions", "Kadena won the relay ahead of the hosts, Kinnick, and took its first overall crown since 2013.", "https://www.stripes.com/sports/pacific/2026-10-20/far-east-cross-country-day-two-23206816.html"),
-  v("v3", "yokota", "Far East Division II wrestling champions", "Yokota's seventh Division II title, ninth overall, and first since 2020.", "https://www.stripes.com/sports/pacific/2026-02-03/far-east-individual-wrestling-championships-20612358.html"),
-  v("v4", "camp-zama", "Three in a row in Division II cheer", "Zama's third straight Far East title and fifth overall since 1989.", "https://www.stripes.com/sports/pacific/2026-02-06/far-east-cheerleading-championships-20644441.html"),
-  v("v5", "kadena", "Far East Division I wrestling champions", "Kadena's eighth Division I team title.", "https://www.stripes.com/sports/pacific/2026-02-03/far-east-individual-wrestling-championships-20612358.html"),
-];
-
 /** Stories that name this community or its schools. */
 export function newsAbout<T extends { title: string; url: string }>(news: T[], b: { name: string; schools: string[] }): T[] {
   const keys = [...b.name.replace(/[()]/g, "").split(/,| and /), ...b.schools].map((x) => x.replace(/\b(AB|MCAS|MCB|RAF|NAF|NSF|AFB|Fort|Camp|American|Elementary|Middle|High|Intermediate|Primary|Unit|School|now|camps)\b/g, "").trim().toLowerCase()).filter((x) => x.length > 3);

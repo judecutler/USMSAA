@@ -1,13 +1,14 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@/lib/nav";
 import { useAct, useApp, useLoad } from "@/lib/store";
 import { day, today } from "@/components/ui";
 import { bookmarklet, checkForm } from "@/lib/formcheck";
-import type { Level, Overseas as O, Problem } from "@/lib/types";
+import { fields, overseasText, show, valueOf } from "@/lib/corrections";
+import { Fixable, byWhom } from "@/components/Fix";
+import type { Level, Overseas as O, Problem, Scholarship } from "@/lib/types";
 
-const over: Record<O, string> = { yes: "Open overseas", some: "Some overseas families", unclear: "Rules don’t say", no: "Shuts out overseas" };
-export const Overseas = ({ v }: { v: O }) => <span className="tag" style={v === "yes" ? { background: "#19694a", color: "#fff", borderColor: "#19694a" } : v === "some" ? { background: "var(--sun)", color: "#1d132b", borderColor: "var(--sun)" } : v === "no" ? { background: "#b02a1c", color: "#fff", borderColor: "#b02a1c" } : undefined}>{over[v]}</span>;
+export const Overseas = ({ v }: { v: O }) => <span className="tag" style={v === "yes" ? { background: "#19694a", color: "#fff", borderColor: "#19694a" } : v === "some" ? { background: "var(--sun)", color: "#1d132b", borderColor: "var(--sun)" } : v === "no" ? { background: "#b02a1c", color: "#fff", borderColor: "#b02a1c" } : undefined}>{overseasText[v]}</span>;
 const levels: [Level, string, string][] = [["9", "9", "Freshmen"], ["10", "10", "Sophomores"], ["11", "11", "Juniors"], ["12", "12", "Seniors"], ["college", "College", "Undergrads"], ["grad", "Grad", "Grad school"]];
 export function levelText(v: Level[]) {
   if (v.length === 6) return "Anyone in high school, college or grad school";
@@ -19,8 +20,9 @@ export const Levels = ({ v }: { v: Level[] }) => <span className="lv" role="img"
 const problems: Record<Problem, string> = { no_apo: "No AA, AE or AP in the state list", states_only: "Rules say 50 states only", zip: "Rejects APO ZIP codes", phone: "Rejects overseas phone numbers", other: "Something else" };
 const states = { new: "Being checked", confirmed: "Confirmed", contacted: "We wrote to them", fixed: "Fixed", dismissed: "Closed" };
 
+const Fact = ({ s, field, children }: { s: Scholarship; field: string; children: ReactNode }) => <Fixable kind="scholarship" id={s.id} field={field} value={valueOf(s, field)} label={fields.scholarship[field]}>{children}</Fixable>;
 export function Scholarships() {
-  const { api } = useApp(), [all] = useLoad((a) => a.scholarships(), []), [reports] = useLoad((a) => a.reports(), []), [f, setF] = useState({ q: "", over: "", lv: "" as Level | "", past: false }), now = today();
+  const { api, me } = useApp(), [all] = useLoad((a) => a.scholarships(), []), [reports] = useLoad((a) => a.reports(), []), [changes] = useLoad((a) => a.changes(), []), { act, busy, note } = useAct(), [f, setF] = useState({ q: "", over: "", lv: "" as Level | "", past: false }), now = today(), log = changes.filter((c) => c.kind === "scholarship").slice(0, 12);
   const list = all.filter((s) => (!f.lv || s.levels.includes(f.lv)) && (!f.over || s.overseas === f.over || (f.over === "yes" && s.overseas === "some")) && (f.past || !s.deadline || s.deadline >= now) && [s.name, s.who, levelText(s.levels), s.overseas_note].join(" ").toLowerCase().includes(f.q.toLowerCase())).sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"));
   return <div className="wrap page"><style>{`.sch{display:grid;grid-template-columns:150px minmax(0,1fr) 210px;gap:8px 28px;align-items:start}.sch h3{margin:0 0 4px}.sch p{margin:0 0 4px}.sch .due{font:700 21px/1.2 var(--slab)}.sch>div:last-child{text-align:right}.lvpick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:8px 0 24px;border:1px solid var(--violet-ink)}.lvpick button{display:grid;gap:2px;padding:14px 12px;border:0;border-left:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:15px var(--sans);cursor:pointer}.lvpick button:first-child{border:0}.lvpick b{font:700 24px/1.1 var(--slab)}.lvpick small{font-size:14px;color:var(--soft)}.lvpick button:hover{background:var(--wash)}.lvpick button[aria-pressed=true]{background:var(--violet);color:#fff}.lvpick button[aria-pressed=true] small{color:#e3d6f7}
 @media(max-width:800px){.lvpick{grid-template-columns:repeat(3,minmax(0,1fr))}.lvpick button:nth-child(4){border-left:0}.lvpick button:nth-child(n+4){border-top:1px solid var(--line)}.lvpick b{font-size:20px}.lvpick button{padding:10px}.sch{grid-template-columns:minmax(0,1fr)}.sch>div:last-child{text-align:left}}`}</style>
@@ -29,11 +31,15 @@ export function Scholarships() {
       <div style={{ flex: "0 1 240px" }}><label htmlFor="sc-o">From overseas</label><select id="sc-o" value={f.over} onChange={(e) => setF({ ...f, over: e.target.value })}><option value="">All</option><option value="yes">Open to overseas students</option><option value="unclear">Rules don’t say</option></select></div>
       <label className="pick"><input type="checkbox" checked={f.past} onChange={(e) => setF({ ...f, past: e.target.checked })} />Show closed for this year</label></div>
     <div className="table">{list.map((s) => { const left = s.deadline ? Math.round((+new Date(s.deadline) - +new Date(now)) / 864e5) : null; return <article key={s.id} className="sch">
-      <div>{s.deadline ? <><div className="due">{day(s.deadline).replace(/, \d+$/, "")}</div><div className="small">{left! < 0 ? "Closed. Look again next year" : left === 0 ? "Today" : `${left} day${left === 1 ? "" : "s"} left`}</div></> : <div className="due">{s.kind === "search" ? "Any time" : "Rolling"}</div>}{s.deadline_note && <div className="small">{s.deadline_note}</div>}</div>
-      <div><h3><a href={s.url}>{s.name}</a></h3><p style={{ margin: "8px 0" }}><Levels v={s.levels} /><strong style={{ marginLeft: 10 }}>{levelText(s.levels)}</strong></p><p>{s.who}</p>{s.overseas_note && <p className="small">{s.overseas_note}</p>}{s.bot_note && <p className="small">Automatic check: {s.bot_note}</p>}</div>
-      <div><strong>{s.amount}</strong><div style={{ margin: "6px 0" }}><Overseas v={s.overseas} /></div>{s.checked_at && <div className="small">Checked {day(s.checked_at)}</div>}</div></article>; })}{!list.length && <p style={{ padding: "20px 0" }}>Nothing matches. Clear a filter to see more.</p>}</div>
+      <div>{s.deadline ? <><div className="due"><Fact s={s} field="deadline">{day(s.deadline).replace(/, \d+$/, "")}</Fact></div><div className="small">{left! < 0 ? "Closed. Look again next year" : left === 0 ? "Today" : `${left} day${left === 1 ? "" : "s"} left`}</div></> : <div className="due"><Fact s={s} field="deadline">{s.kind === "search" ? "Any time" : "Rolling"}</Fact></div>}{s.deadline_note && <div className="small">{s.deadline_note}</div>}</div>
+      <div><h3><a href={s.url}>{s.name}</a></h3><p style={{ margin: "8px 0" }}><Fact s={s} field="levels"><Levels v={s.levels} /><strong style={{ marginLeft: 10 }}>{levelText(s.levels)}</strong></Fact></p>{s.who && <p><Fact s={s} field="who">{s.who}</Fact></p>}{s.overseas_note && <p className="small">{s.overseas_note}</p>}{s.bot_note && <p className="small">Automatic check: {s.bot_note}</p>}</div>
+      <div>{s.amount && <strong><Fact s={s} field="amount">{s.amount}</Fact></strong>}<div style={{ margin: "6px 0" }}><Fact s={s} field="overseas"><Overseas v={s.overseas} /></Fact></div>{s.checked_at && <div className="small">Checked {day(s.checked_at)}</div>}</div></article>; })}{!list.length && <p style={{ padding: "20px 0" }}>Nothing matches. Clear a filter to see more.</p>}</div>
+    <p className="small" style={{ marginTop: 12 }}>See a mistake? Tap it and put it right. When three members agree, it changes.{api.demo && " The suggestions and the change below were invented for this preview."}</p>
     <section className="split" style={{ marginTop: 64 }}><div><h2>Forms that shut people out</h2><p>No AE or AP in the address form? Tell us. We confirm it and write to the sponsor.</p><Link className="btn main" href="/scholarships/report">Report a form</Link></div>
-      <div><ul className="table">{reports.map((r) => <li key={r.id}><div className="row" style={{ justifyContent: "space-between" }}><strong>{r.name}</strong><span className={"tag" + (r.state === "fixed" ? " on" : "")}>{states[r.state]}</span></div><div>{problems[r.problem]}</div>{r.detail && <div className="small">{r.detail}</div>}</li>)}</ul>{!reports.length && <p>No confirmed reports yet.</p>}{api.demo && <p className="sample">These three reports are invented examples.</p>}</div></section></div>;
+      <div><ul className="table">{reports.map((r) => <li key={r.id}><div className="row" style={{ justifyContent: "space-between" }}><strong>{r.name}</strong><span className={"tag" + (r.state === "fixed" ? " on" : "")}>{states[r.state]}</span></div><div>{problems[r.problem]}</div>{r.detail && <div className="small">{r.detail}</div>}</li>)}</ul>{!reports.length && <p>No confirmed reports yet.</p>}{api.demo && <p className="sample">These three reports are invented examples.</p>}</div></section>
+    {!!log.length && <section style={{ marginTop: 64 }}><h2 style={{ fontSize: 24 }}>What changed</h2>{note}<ul className="table small">{log.map((c) => <li key={c.id} className="row" style={{ justifyContent: "space-between", padding: "8px 0", minHeight: 44 }}>
+      <span style={{ flex: "1 1 260px", textDecoration: c.undone ? "line-through" : undefined }}><b>{c.label}</b>: {fields.scholarship[c.field]} from {show(c.field, c.before)} to {show(c.field, c.after)}, by {byWhom(c)}, {day(c.at)}</span>
+      {c.undone ? <span>Undone</span> : me?.moderator && <button className="maplink" disabled={busy} onClick={() => act(() => api.undoChange(c.id))}>Undo<span className="fxs"> the change to {c.label}</span></button>}</li>)}</ul></section>}</div>;
 }
 
 export function ReportForm() {

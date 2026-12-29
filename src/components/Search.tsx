@@ -4,10 +4,10 @@ import { Link, useGo } from "@/lib/nav";
 import { useLoad } from "@/lib/store";
 import { find, groups, index, type Corpus, type Hit } from "@/lib/search";
 import { Icon } from "./icons";
-const none: Corpus = { members: [], posts: [], news: [], scholarships: [] };
+const none: Corpus = { members: [], posts: [], news: [], scholarships: [], results: [] };
 export function Search() {
   const [q, setQ] = useState(""), [open, setOpen] = useState(false), [at, setAt] = useState(-1), [more, setMore] = useState(""), box = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), go = useGo();
-  const [c] = useLoad<Corpus>(async (a) => { const [members, posts, news, scholarships] = await Promise.all([a.members(), a.posts(), a.news(), a.scholarships()]); return { members, posts, news, scholarships }; }, none);
+  const [c] = useLoad<Corpus>(async (a) => { const [members, posts, news, scholarships, results] = await Promise.all([a.members(), a.posts(), a.news(), a.scholarships(), a.results()]); return { members, posts, news, scholarships, results }; }, none);
   const rows = useMemo(() => index(c), [c]), hits = useMemo(() => find(rows, q), [rows, q]);
   const shown = groups.map((g) => { const l = hits.filter((h) => h.group === g); return { g, n: l.length, l: l.slice(0, more === g ? 40 : 3) }; }).filter((x) => x.n).sort((a, b) => hits.indexOf(a.l[0]) - hits.indexOf(b.l[0])), flat = shown.flatMap((x) => x.l);
   useEffect(() => {
