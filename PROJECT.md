@@ -54,6 +54,7 @@ Three kinds of recognition are possible:
 AOSHS is a nonprofit and already DoWEA's partner. A partner isn't the same as an endorsement, but it is the closest relationship available to a group like ours.
 
 - **The offer:** a free redesign of their site, kept in the `aoshs` folder. It is marked as a proposal and uses none of their photos or their seal.
+- **Their own redesign:** AOSHS's fall 2026 newsletter says its designers are already working on a new site organized around each school. Ours already works that way, so we offer it as help with their project.
 - **What each side gets:** AOSHS gets a modern site and a way to reach younger alumni. We get their yearbooks and histories on our school pages.
 - **What already works:** on both sites, clicking a year opens that yearbook. AOSHS has 5,966 of them online, from 455 schools. All 186 of our school pages show theirs.
 - **If they say yes:** the alumni network could move to an address such as `alumni.aoshs.org`. AOSHS would then need to agree who runs it, who moderates, and who is responsible for members' data and minors' safety.
