@@ -11,6 +11,7 @@ import { vouchDemo } from "./features/vouch.demo";
 import { contactDemo } from "./features/contact.demo";
 import { archiveDemo } from "./features/archive.demo";
 import { fixesDemo } from "./features/fixes.demo";
+import { hoursDemo } from "./features/hours.demo";
 
 export type Persona = "visitor" | "alum" | "student" | "staff" | "moderator";
 export const personas: Record<Persona, string> = { visitor: "Visitor, signed out", alum: "Verified alum", student: "Student under 18", staff: "DoDEA staff", moderator: "Moderator" };
@@ -41,7 +42,8 @@ export function demoApi(persona: Persona = "visitor"): Api {
   if (persona === "alum") {
     me = asMe(by("jordan-ellis"));
     conns = [{ id: "c1", kind: "mentor", state: "pending", outgoing: false, name: "Maya", slug: null, minor: true, messages: [{ mine: false, body: "Hi, I'm a junior at E.J. King and I want to work with data. Could I ask how you got from Sasebo to your job?", at: "Yesterday" }] },
-      { id: "c2", kind: "speak", state: "accepted", outgoing: false, name: "Carol Whitaker", slug: "carol-whitaker", minor: false, messages: [{ mine: false, body: "We're looking for a graduation speaker in June. Would you consider it?", at: "Dec 18" }, { mine: true, body: "I'd love to. Tell me about the class.", at: "Dec 19" }] }];
+      { id: "c2", kind: "speak", state: "accepted", outgoing: false, name: "Carol Whitaker", slug: "carol-whitaker", minor: false, messages: [{ mine: false, body: "We're looking for a graduation speaker in June. Would you consider it?", at: "Dec 18" }, { mine: true, body: "I'd love to. Tell me about the class.", at: "Dec 19" }] },
+      { id: "c3", kind: "mentor", state: "accepted", outgoing: false, name: "Eli", slug: null, minor: true, messages: [{ mine: false, body: "Hi, I'm a senior at E.J. King. I got into two state schools and I don't know how residency works when my dad has orders. Can you help?", at: "Dec 5" }, { mine: true, body: "Yes, and it's less scary than it sounds. Start with where your parent files taxes.", at: "Dec 5" }, { mine: false, body: "We went through the forms and it worked. In-state tuition! Thank you.", at: "Dec 21" }] }];
   }
   if (persona === "student") me = asMe({ ...blank, full_name: "Maya Thompson", role: "student", school: "E.J. King Middle High", class_year: 2028, stops: [{ base: "fort-stewart", from: 2016, to: 2020 }, { base: "sasebo", from: 2020 }] }, { adult_on: "2028-03-01" });
   if (persona === "staff") me = asMe(by("carol-whitaker"));
@@ -50,7 +52,7 @@ export function demoApi(persona: Persona = "visitor"): Api {
   const verified = () => { if (need().verified !== "verified") throw new Error("Verify your account first."); return me!; };
 
   const ctx: DemoCtx = { persona, me: () => me, need, verified, all, queue, id, scholarships: list };
-  const feature = { ...vouchDemo(ctx), ...contactDemo(ctx), ...archiveDemo(ctx), ...fixesDemo(ctx) };
+  const feature = { ...vouchDemo(ctx), ...contactDemo(ctx), ...archiveDemo(ctx), ...fixesDemo(ctx), ...hoursDemo(ctx, () => conns) };
 
   // Queue items that belong to a feature are finished by that feature.
   const decideFeature = async (q: QueueItem, ok: boolean) => { for (const f of [archiveDemo.decide, fixesDemo.decide]) await f?.(ctx, q, ok); };

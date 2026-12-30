@@ -9,7 +9,8 @@ import { schoolFromText } from "@/data/schools";
 import { bookFor, useBooks } from "@/lib/yearbooks";
 import { isAdult, openName, roleName, topicList } from "@/lib/config";
 import { MailPreview } from "@/components/ContactSettings";
-import { MemberHonors } from "@/components/Records";
+import { MemberHonors, useResults } from "@/components/Records";
+import { Letters } from "@/components/Letters";
 import { compose, contactOf, first, intro, ties, warmth, whereTo, type Reach } from "@/lib/warmth";
 import { claimants, type ArchiveRow } from "@/lib/archive";
 import type { Kind, Me, Member } from "@/lib/types";
@@ -38,15 +39,15 @@ export function Members() {
         : <p className="small">You’re seeing public profiles. <Link href={me ? "/account/verify" : "/join"}>{me ? "Verify your account" : "Join and verify"}</Link> to see everyone, and to search by base and year.</p>}
       {api.demo && <p className="sample">Sample members, not real people.</p>}
     </div></aside><section aria-live="polite"><p>{loaded ? `${list.length} ${list.length === 1 ? "member" : "members"}` : "Loading"}</p>
-      <div className="cards">{list.map((m) => <Card key={m.slug} m={m} tie={near.get(m.slug)?.[0]?.text} />)}</div>
+      <div className="cards">{list.map((m) => <Card key={m.slug} m={m} won={won} tie={near.get(m.slug)?.[0]?.text} />)}</div>
       {loaded && !list.length && <div className="wash" style={{ padding: 24 }}><h3>Nobody matches yet</h3><p>Remove a filter, or invite someone from that base. They’ll show up here once they’re verified.</p></div>}</section></div></div>;
 }
 
 /** The shared member card, plus the one strongest thing you have in common. */
-function Card({ m, tie }: { m: Member; tie?: string }) {
+function Card({ m, tie, won }: { m: Member; tie?: string; won: ArchiveRow[] }) {
   return <Link href={"/members/" + m.slug} className="card"><div className="id"><Face m={m} /><div><h3>{m.full_name}</h3><div className="at">{classOf(m)}</div></div></div>
     <p className="say">{m.headline}{tie && <strong style={{ display: "block", marginTop: 6, fontSize: 15, color: "var(--violet-ink)" }}>{tie}</strong>}</p>
-    <div className="tags">{m.open_to.map((o) => <span key={o} className="tag on">{openName[o]}</span>)}{m.visibility === "private" && <span className="tag">Members only</span>}</div><Trail stops={m.stops} /></Link>;
+    <div className="tags">{m.open_to.map((o) => <span key={o} className="tag on">{openName[o]}</span>)}{m.visibility === "private" && <span className="tag">Members only</span>}</div>{!!m.sports?.length && <div style={{ padding: "0 18px 12px" }}><Letters m={m} results={won} tight /></div>}<Trail stops={m.stops} /></Link>;
 }
 
 const tone: Record<Kind, string> = { connect: "Connect", mentor: "Ask for advice", speak: "Invite to speak" };
@@ -84,13 +85,13 @@ function Write({ me, m }: { me: Me; m: Member }) {
 }
 export function Profile({ slug, initial = null }: { slug: string; initial?: Member | null }) {
   const { me, api } = useApp(), [m, loaded] = useLoad((a) => a.member(slug), initial, [slug]), [why, setWhy] = useState<string | null>(null), { act, busy, done, note } = useAct(), touch = useRef<HTMLElement>(null);
-  useBooks(); useEffect(() => setWhy(null), [slug]);
+  const [rows] = useResults(); useBooks(); useEffect(() => setWhy(null), [slug]);
   if (!m) return <div className="wrap page"><h1>{loaded ? "This profile isn’t public" : "Loading"}</h1>{loaded && <p>It may be visible to verified members only, or it may not exist. <Link href={me ? "/members" : "/join"}>{me ? "Back to members" : "Join to see more"}</Link></p>}</div>;
   const mine = me?.slug === m.slug, minor = !!me && !isAdult(me.adult_on), name = first(m.full_name), book = bookFor(schoolFromText(m.school ?? "")?.id, m.class_year ?? null);
   return <article className="wrap page"><style>{`.who{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-bottom:24px}.who h1{margin:0 0 6px;font-size:clamp(30px,4.4vw,46px)}.who p{margin:0;font-size:18px}.who>div{flex:1 1 260px}.prof{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:48px;margin-top:32px}.prof h2{font-size:22px;margin:28px 0 10px}.prof h2:first-child{margin-top:0}.wide{font-size:15px;margin-bottom:4px;padding:20px 22px}
 .touch{margin-top:48px;padding-top:32px;border-top:1px solid var(--line);scroll-margin-top:80px}.touch h2{font-size:28px}.ties{background:var(--sun);color:var(--on-sun);padding:14px 18px;margin-bottom:18px;font-weight:600}.ties li{padding:3px 0}.pickable{min-height:44px;padding:0 14px;background:none;color:var(--ink);font:15px var(--sans);cursor:pointer}@media(max-width:900px){.prof{grid-template-columns:minmax(0,1fr)}}`}</style>
     <header className="who"><Face m={m} big /><div><h1>{m.full_name}</h1><p><strong>{classOf(m)}</strong>{m.area ? ". Lives in " + areaName(m.area) : ""}{book && <>. <a href={book.url} target="_blank" rel="noopener">{book.year} yearbook</a></>}</p><p>{m.headline}</p></div>{!mine && <button className="btn main" onClick={() => { touch.current?.scrollIntoView({ block: "start" }); touch.current?.focus({ preventScroll: true }); }}>Write to {name}</button>}</header>
-    <Trail stops={m.stops} />
+    <div style={{ marginBottom: 20 }}><Letters m={m} results={rows} /></div><Trail stops={m.stops} />
     <div className="prof"><div>
       {m.bio && <><h2>About</h2><p>{m.bio}</p></>}
       {!!m.career.length && <><h2>Work</h2><ul className="table">{m.career.map((c, i) => <li key={i} style={{ padding: "12px 0" }}><strong>{c.title}</strong>, {c.org}<div className="small">{[c.from, c.to].filter(Boolean).join(" to ")}</div></li>)}</ul></>}

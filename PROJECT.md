@@ -21,6 +21,8 @@ Military kids move often and lose touch, and there is no single place to find ea
 | Getting verified | Two members who knew you say yes, or use a school email, transcript, diploma or a moderator’s one-time code. |
 | Members | Search by name, school, year, job or college. Profiles can be public or members-only. |
 | Messages | Reach someone by email or text through the site. Neither person sees the other’s address. |
+| Service hours | An alum logs time spent helping. It counts once the person they helped confirms it, and it prints as a record. |
+| Varsity letters | Sports and activities on each profile, with a medal for a claimed Far East or Euros win. |
 | Schools | A world map with a dot for every base, and a page for each school with history, titles, records and alumni. |
 | Far East and Euros archive | 1,032 results so far, mostly basketball, wrestling and track. Members can add results and claim their own. |
 | Scholarships | Sorted by who can apply, with a note on whether overseas addresses are accepted. |

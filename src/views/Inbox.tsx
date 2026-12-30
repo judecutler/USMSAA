@@ -5,6 +5,7 @@ import { useAct, useApp, useLoad } from "@/lib/store";
 import { MailPreview } from "@/components/ContactSettings";
 import { isAdult } from "@/lib/config";
 import { byWay, compose, contactOf, first, whereTo, type Letter, type Person, type Reach, type Thread } from "@/lib/warmth";
+import { LogTime } from "./Hours";
 import type { Channel, Connection } from "@/lib/types";
 
 const what = { connect: "wants to connect", mentor: "is asking for advice", speak: "is inviting you to speak" };
@@ -35,6 +36,7 @@ export function Inbox({ list }: { list: Connection[] }) {
       {th.how === "blocked" ? <p>You ended this conversation. {name} can’t write to you. <button className="maplink" disabled={busy} onClick={() => mute(null)}>Undo</button></p>
         : c.state === "pending" ? c.outgoing ? <p className="small">You can write more once they accept.</p> : <div className="row"><button className="btn main" disabled={busy} onClick={() => act(async () => { await api.answer(c.id, true); await x.deliver(); })}>Accept</button><button className="btn" disabled={busy} onClick={() => act(() => api.answer(c.id, false))}>Decline</button></div>
         : c.state === "accepted" && <form onSubmit={(e) => { e.preventDefault(); act(reply); }}><label htmlFor="i-msg">Reply</label><textarea id="i-msg" required maxLength={3800} value={t} onChange={(e) => setT(e.target.value)} /><div className="row" style={{ marginTop: 10 }}><button className="btn main" disabled={busy}>Send</button><span className="small">{whereTo(c.name, via, false, anyMinor)}</span></div></form>}
+      {c.state === "accepted" && th.how !== "blocked" && <LogTime key={c.id} c={c} name={name} />}
       {sent && <div style={{ marginTop: 24, maxWidth: 610 }}><MailPreview letter={sent} title={`The email ${name} just got`} /></div>}
       {th.how !== "blocked" && c.state !== "declined" && <p className="small" style={{ marginTop: 20 }}>{th.how === "muted" ? "Muted. New messages wait here." : ""} <button className="maplink" style={{ paddingLeft: 0 }} disabled={busy} onClick={() => mute(th.how ? null : "muted")}>{th.how ? "Unmute" : "Mute"}</button><button className="maplink" disabled={busy} onClick={() => mute("blocked")}>Block {name}</button></p>}
     </section></div>;

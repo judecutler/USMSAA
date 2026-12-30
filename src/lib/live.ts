@@ -7,6 +7,7 @@ import { vouchLive } from "./features/vouch.live";
 import { contactLive } from "./features/contact.live";
 import { archiveLive } from "./features/archive.live";
 import { fixesLive } from "./features/fixes.live";
+import { hoursLive } from "./features/hours.live";
 
 export const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 export function liveApi(): Api {
@@ -19,9 +20,9 @@ export function liveApi(): Api {
     if (!r.ok) throw new Error((await r.json().catch(() => null))?.error ?? "Something went wrong. Try again.");
   };
   const ctx: LiveCtx = { db, ok, uid, post };
-  const parts = [vouchLive(ctx), contactLive(ctx), archiveLive(ctx), fixesLive(ctx)] as const;
+  const parts = [vouchLive(ctx), contactLive(ctx), archiveLive(ctx), fixesLive(ctx), hoursLive(ctx)] as const;
   return {
-    ...parts[0], ...parts[1], ...parts[2], ...parts[3],
+    ...parts[0], ...parts[1], ...parts[2], ...parts[3], ...parts[4],
     demo: false,
     async me() {
       const { data } = await db.auth.getUser(); if (!data.user) return null;

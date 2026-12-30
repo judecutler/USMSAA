@@ -14,9 +14,11 @@ import { unfinished } from "@/lib/progress";
 import { Basics, Door } from "./Join";
 import { Verify, VouchRequests } from "./Verify";
 import { Inbox } from "./Inbox";
+import { Hours } from "./Hours";
+import { activities } from "@/lib/archive";
 import type { Me, OpenTo } from "@/lib/types";
 
-const tabs = [["card", "My card"], ["verify", "Verification"], ["inbox", "Messages"]] as const;
+const tabs = [["card", "My card"], ["verify", "Verification"], ["inbox", "Messages"], ["hours", "Service hours"]] as const;
 export function Account({ start }: { start?: string }) {
   const { me, ready } = useApp(), [conns] = useLoad((a) => a.connections(), []), go = useGo(), tab = tabs.find(([k]) => k === start)?.[0], setTab = (k: string) => go("/account/" + k);
   if (!me) return ready ? <Door /> : <div className="wrap page"><h1>Loading</h1></div>;
@@ -26,8 +28,8 @@ export function Account({ start }: { start?: string }) {
   return <div className="wrap page"><h1 style={{ margin: 0 }}>{me.full_name}</h1>
     {me.verified !== "verified" && cur !== "verify" && <p className="small" style={{ margin: "6px 0 0" }}>{me.verified === "pending" ? "In review. You’re hidden from search until that’s done." : isAdult(me.adult_on) ? "Hidden from search until you’re verified." : "Hidden from everyone."}</p>}
     {cur !== "verify" && <div style={{ marginTop: 20 }}><VouchRequests /></div>}
-    <div className="row" role="tablist" style={{ margin: "18px 0 28px" }}>{tabs.map(([k, t]) => <button key={k} role="tab" aria-selected={cur === k} className={"btn tiny" + (cur === k ? " main" : "")} onClick={() => setTab(k)}>{t}{k === "inbox" && waiting ? ` (${waiting} new)` : ""}</button>)}</div>
-    {cur === "card" ? <Card key={me.slug} me={me} /> : cur === "verify" ? <Verify me={me} /> : <Inbox list={conns} />}</div>;
+    <div className="row" role="tablist" style={{ margin: "18px 0 28px" }}>{tabs.filter(([k]) => k !== "hours" || isAdult(me.adult_on)).map(([k, t]) => <button key={k} role="tab" aria-selected={cur === k} className={"btn tiny" + (cur === k ? " main" : "")} onClick={() => setTab(k)}>{t}{k === "inbox" && waiting ? ` (${waiting} new)` : ""}</button>)}</div>
+    {cur === "card" ? <Card key={me.slug} me={me} /> : cur === "verify" ? <Verify me={me} /> : cur === "hours" ? <Hours me={me} /> : <Inbox list={conns} />}</div>;
 }
 
 const sampleExport = { "Profile.csv": "First Name,Last Name,Headline,Summary\nSam,Rivera,\"Logistics manager, ocean freight\",\"Grew up on four bases, now I move containers.\"", "Positions.csv": "Company Name,Title,Description,Location,Started On,Finished On\nHarbor Line,Logistics Manager,,Norfolk,Mar 2021,\nHarbor Line,Analyst,,Norfolk,Jun 2018,Mar 2021", "Education.csv": "School Name,Start Date,End Date,Notes,Degree Name\nOld Dominion University,2014,2018,,B.S. Supply Chain Management" };
@@ -48,10 +50,10 @@ function Card({ me }: { me: Me }) {
   useEffect(() => () => { if (JSON.stringify(last.current) !== JSON.stringify(saved.current)) save(last.current).catch(() => {}); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
   const undo = async () => { const p = past.current.pop(); if (!p) return; saved.current = p; setF(p); setKept(p); await save(p); setState(past.current.length ? "Undone" : "Back to where you started"); };
   const save = async (f: Me) => {
-    const { full_name, role, headline, bio, school, class_year, career, education, stops, fun_facts, open_to, topics, area, linkedin, visibility } = f;
+    const { full_name, role, headline, bio, school, class_year, career, education, stops, fun_facts, open_to, topics, sports, area, linkedin, visibility } = f;
     if (full_name.trim().length < 2) throw new Error("Your name can’t be empty.");
     if (linkedin && !/^https:\/\/([a-z]+\.)?linkedin\.com\//.test(linkedin)) throw new Error("The LinkedIn link should start with https://www.linkedin.com/");
-    await api.save({ full_name, role, headline, bio, school, class_year: yr(class_year ?? undefined) ?? null, career: career.filter((c) => c.title || c.org), education: education.filter((c) => c.school), stops: (stops ?? []).filter((s) => s.base).map((s) => ({ base: s.base, from: yr(s.from), to: yr(s.to) })), fun_facts: (fun_facts ?? []).filter(Boolean), open_to, topics, area, linkedin: linkedin || null, visibility });};
+    await api.save({ full_name, role, headline, bio, school, class_year: yr(class_year ?? undefined) ?? null, career: career.filter((c) => c.title || c.org), education: education.filter((c) => c.school), stops: (stops ?? []).filter((s) => s.base).map((s) => ({ base: s.base, from: yr(s.from), to: yr(s.to) })), fun_facts: (fun_facts ?? []).filter(Boolean), open_to, topics, sports: sports ?? [], area, linkedin: linkedin || null, visibility });};
   const yr = (n?: number) => (n && n > 1939 && n < 2051 ? n : undefined);
   const home = schoolFromText(f.school ?? "")?.base ?? "", contactSeen = () => { setTouched(true); try { localStorage.setItem("contact-set", me.slug); } catch { /* only affects the clock */ } };
   useEffect(() => { try { if (localStorage.getItem("contact-set") === me.slug) setTouched(true); } catch { /* same */ } }, [me.slug]);
@@ -69,6 +71,7 @@ function Card({ me }: { me: Me }) {
     <List id="a-facts" title="Fun facts" hint="Only verified members see these." items={facts} set={(v) => set("fun_facts", v)} blank="" add="Add a fun fact" draw={(s, up) => <input aria-label="Fun fact" maxLength={140} value={s} onChange={(e) => up(e.target.value)} />} cols="1fr auto" />
     {adult && <fieldset className="picks"><legend>I’m open to</legend>{(Object.keys(openName) as OpenTo[]).map((k) => <label key={k} className="pick"><input type="checkbox" checked={f.open_to.includes(k)} onChange={() => set("open_to", flip(f.open_to, k))} />{openName[k]}</label>)}</fieldset>}
     <fieldset className="picks" id="a-topics"><legend>{adult ? "I can help with" : "I want to know about"}</legend>{topicList.map((k) => <label key={k} className="pick"><input type="checkbox" checked={f.topics.includes(k)} onChange={() => set("topics", flip(f.topics, k))} />{k}</label>)}</fieldset>
+    <details className="picks" id="a-sports" style={{ marginBottom: 24 }}><summary>Varsity letters{f.sports?.length ? ` (${f.sports.length})` : ""}</summary><p className="hint">What you played or did, up to 12. Medals get added when you claim a result in the archive.</p>{activities.map((a) => <label key={a.id} className="pick"><input type="checkbox" checked={!!f.sports?.includes(a.id)} disabled={!f.sports?.includes(a.id) && (f.sports?.length ?? 0) >= 12} onChange={() => set("sports", flip(f.sports ?? [], a.id))} />{a.name}</label>)}</details>
     <div className="two"><div className="field"><label htmlFor="a-area">Where you live now</label><select id="a-area" value={f.area ?? ""} onChange={(e) => set("area", e.target.value || null)}><option value="">Prefer not to say</option>{areaList.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select><p className="hint">State or country only. Adds one to the map.</p></div>
       <div className="field"><label htmlFor="a-li">LinkedIn link</label><input id="a-li" type="url" placeholder="https://www.linkedin.com/in/…" value={f.linkedin ?? ""} onChange={(e) => set("linkedin", e.target.value)} /></div></div>
     <fieldset className="picks" style={{ flexDirection: "column" }}><legend>Who can see my card</legend>{!adult ? <p className="small">Nobody, until you turn 18. When you ask someone for advice they see your first name only.</p> : <>

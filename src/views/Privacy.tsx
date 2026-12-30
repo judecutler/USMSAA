@@ -19,11 +19,12 @@ export function Privacy() {
     <p>Parents: write to {write} to see or remove what your child has given us.</p>
     <h2 id="who-sees-what">Who sees what</h2>
     <h3>Everyone</h3><p>If you set your card to “Everyone”: your name, photo, school and class year, work, college, bio, what you’re open to, and your LinkedIn link. Search engines can list it. Turn it off and we ask them to drop it, which can take a few weeks.</p>
+    <p>Your varsity letters show there too, with any Far East or Euros medal you’ve claimed.</p>
     <h3>Verified members only</h3><p>The bases you lived on, fun facts, and the state or country you live in. We never ask for a city or a unit. If someone in your household is serving now, leave out anything that says where they’ll be next.</p>
     <h3>The person you write to</h3><p>Your messages, passed on by email or text. Replies come back through us, so neither of you sees the other’s address or number. You can mute or block a conversation, and text STOP to end texts.</p>
     <h3>Moderators</h3><p>Anything you send to prove you went to a school, conversations that involve someone under 18, and conversations that get reported.</p>
     <h2 id="what-we-keep">What we keep</h2>
-    <ul><li><b>Documents you send to verify:</b> deleted when a moderator decides. Links to them expire in five minutes.</li><li><b>Sign-ups that aren’t finished:</b> deleted after a week.</li><li><b>Everything else:</b> kept until you delete it or your account.</li></ul>
+    <ul><li><b>Documents you send to verify:</b> deleted when a moderator decides. Links to them expire in five minutes.</li><li><b>Sign-ups that aren’t finished:</b> deleted after a week.</li><li><b>Service hours:</b> only you see your record. The person you helped sees an entry when they’re asked to confirm it, and the record never names them.</li><li><b>Everything else:</b> kept until you delete it or your account.</li></ul>
     <p>{me ? <Link href="/account/card">Change or delete your account</Link> : "You can change or delete your account at any time from My card"}. Deleting removes your profile, messages, claims and documents at once.</p>
     <p>No ads, no trackers, and we don’t sell anything. The one cookie keeps you signed in. Your browser also remembers small choices, like the switch above.</p>
     <p>These companies run parts of the site and handle data only to do it: Supabase (database and sign-in), Vercel (hosting), Resend (email), Twilio (texts), Google and LinkedIn (if you sign in with them), and OpenFreeMap (map images).</p>

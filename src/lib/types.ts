@@ -7,7 +7,7 @@ export type School = { school: string; degree?: string; year?: string };
 export type Member = {
   slug: string; full_name: string; role: Role; photo_url?: string | null; headline?: string | null; bio?: string | null;
   school?: string | null; class_year?: number | null; career: Job[]; education: School[];
-  open_to: OpenTo[]; topics: string[]; visibility: "public" | "private"; linkedin?: string | null;
+  open_to: OpenTo[]; topics: string[]; /** Activity ids, for varsity letters. */ sports?: string[]; visibility: "public" | "private"; linkedin?: string | null;
   /** Null when the viewer is not verified. */
   stops: Stop[] | null; fun_facts: string[] | null; area: string | null;
 };
@@ -35,6 +35,9 @@ export type Tie = { kind: "overlap" | "school" | "base" | "team" | "topic" | "ar
 
 export type Voucher = { slug: string; full_name: string; school: string | null; class_year: number | null };
 export type Vouch = { id: string; state: "asked" | "yes" | "no"; outgoing: boolean; name: string; slug: string | null; school: string | null; class_year: number | null; note: string };
+
+/** Time spent helping. It counts once the person who was helped says yes. */
+export type Hours = { id: string; connection_id: string | null; kind: "mentor" | "speak"; day: string; minutes: number; state: "asked" | "yes" | "no"; mine: boolean };
 
 // Member corrections. Several people saying the same thing changes the value; everything is logged and can be undone.
 export type FixKind = "scholarship" | "result";
@@ -91,6 +94,10 @@ export interface Api {
   addResults(rows: Omit<Result, "id">[], file?: File): Promise<{ added: number; review: number; problems: string[] }>;
   claim(resultId: string): Promise<"yours" | "review">;
   unclaim(resultId: string): Promise<void>;
+  // features/hours
+  hours(): Promise<Hours[]>;
+  logHours(connectionId: string, day: string, minutes: number): Promise<void>;
+  answerHours(id: string, yes: boolean): Promise<void>;
   // features/fixes
   fixes(): Promise<Fix[]>;
   suggest(kind: FixKind, id: string, field: string, value: string, source?: string): Promise<Fix>;
